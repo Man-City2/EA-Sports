@@ -15,6 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff4a4a'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.className+=" js"</script>
+<script>
+window.addEventListener("error",function(e){try{var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.setAttribute("style","position:fixed;left:8px;right:8px;top:64px;z-index:9999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px");d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent="Tap to close. Script error: "+e.message+" (line "+(e.lineno||"?")+")"}catch(_){}});
+setTimeout(function(){if(!window.__ready)document.documentElement.className=document.documentElement.className.replace(/\bjs\b/,"")},4000);
+</script>
 <style>
 :root{
   --bg:#07090e; --bg2:#0d1118; --card:rgba(255,255,255,.04); --border:rgba(255,255,255,.1);
@@ -68,7 +72,7 @@ main{position:relative;z-index:2}
   linear-gradient(to top,var(--bg) 2%,rgba(7,9,14,.55) 45%,rgba(7,9,14,.8))}
 .hero-grid{position:absolute;inset:0;z-index:-2;opacity:.5;
   background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
-  background-size:64px 64px;-webkit-mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent)}
+  background-size:64px 64px}
 .orb{position:absolute;z-index:-2;border-radius:50%;opacity:.5;animation:drift 18s ease-in-out infinite alternate}
 .o1{width:620px;height:620px;background:radial-gradient(circle,rgba(255,74,74,.85),transparent 68%);left:-220px;top:0}
 .o2{width:560px;height:560px;background:radial-gradient(circle,rgba(61,139,255,.8),transparent 68%);right:-200px;top:-40px;animation-delay:-5s}
@@ -89,15 +93,15 @@ main{position:relative;z-index:2}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 
 /* floating photo cards */
-.stack{position:relative;height:clamp(420px,66vh,540px);display:none}
-@media(min-width:960px){.stack{display:block}}
+.stack{position:relative;width:min(100%,500px);aspect-ratio:1/1.04;margin-inline:auto}
+@media(min-width:960px){.stack{max-height:calc(100vh - 14rem);width:min(100%,500px)}}
 .pcard{position:absolute;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 36px -16px rgba(0,0,0,.8);
   translate:calc(var(--px)*var(--d)*1px) calc(var(--py)*var(--d)*1px);rotate:var(--r);animation:bob 7s ease-in-out infinite alternate}
 .pcard img{width:100%;height:100%;object-fit:cover}
 .pcard figcaption{position:absolute;left:10px;bottom:10px;font-size:.72rem;font-weight:600;padding:.25rem .65rem;border-radius:999px;background:rgba(0,0,0,.7)}
-.p-ufc{width:290px;aspect-ratio:1;left:6%;top:0;--r:-6deg;--d:22}
-.p-campus{width:200px;aspect-ratio:334/598;right:2%;top:90px;--r:6deg;--d:38;animation-delay:-2s}
-.p-fc{width:350px;aspect-ratio:588/330;left:0;bottom:10px;--r:3deg;--d:12;animation-delay:-4s}
+.p-ufc{width:56%;aspect-ratio:1;left:6%;top:0;--r:-6deg;--d:22}
+.p-campus{width:38%;aspect-ratio:334/598;right:2%;top:17%;--r:6deg;--d:38;animation-delay:-2s}
+.p-fc{width:70%;aspect-ratio:588/330;left:0;bottom:2%;--r:3deg;--d:12;animation-delay:-4s}
 @keyframes bob{to{transform:translateY(-14px)}}
 .scroll-cue{position:absolute;left:50%;bottom:1.6rem;translate:-50% 0;width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px;display:none}
 @media(min-width:960px){.scroll-cue{display:block}}
@@ -112,8 +116,8 @@ main{position:relative;z-index:2}
 .marquee span:nth-child(odd){color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.75)}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
-.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
-.js .reveal.in{opacity:1;transform:none}
+.js .reveal{opacity:0;transition:opacity .8s ease-out}
+.js .reveal.in{opacity:1}
 
 .skip{position:fixed;left:1rem;top:-4rem;z-index:1000;padding:.6rem 1rem;border-radius:10px;background:#fff;color:#000;font-weight:600;text-decoration:none;transition:top .2s}
 .skip:focus{top:1rem}
@@ -139,7 +143,7 @@ main{position:relative;z-index:2}
 /* ============ BENTO FACTS ============ */
 .bento{display:grid;gap:14px;margin-top:2.2rem;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.bento{grid-template-columns:repeat(4,1fr)}}
-.bcard{padding:1.5rem 1.4rem 1.6rem;border-radius:20px;border:1px solid var(--border);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));transition:transform .3s,border-color .3s}
+.bcard{padding:1.5rem 1.4rem 1.6rem;border-radius:20px;border:1px solid var(--border);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));transition:transform .3s,border-color .3s,opacity .8s ease-out}
 .bcard:hover{transform:translateY(-6px);border-color:rgba(255,138,61,.5)}
 .bcard .n{font-family:var(--display);font-size:clamp(3rem,7vw,4.4rem);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bcard p{margin-top:.6rem;font-size:.92rem;color:var(--muted)}
@@ -152,7 +156,7 @@ main{position:relative;z-index:2}
 .row{overflow:hidden;touch-action:pan-y;cursor:grab;padding:12px 0;user-select:none;-webkit-user-select:none}
 .row.drag{cursor:grabbing}
 .row .track{display:flex;gap:16px;width:max-content;will-change:transform}
-.gcard{position:relative;flex:none;height:var(--h);border-radius:18px;overflow:hidden;border:1px solid var(--border);background:#10141c;text-align:left;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.gcard{position:relative;flex:none;height:var(--h);width:calc(var(--h)*var(--r,1));border-radius:18px;overflow:hidden;border:1px solid var(--border);background:#10141c;text-align:left;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
 .gcard:hover,.gcard:focus-visible{transform:translateY(-8px) scale(1.025);border-color:rgba(255,138,61,.6);box-shadow:0 24px 50px -16px rgba(255,74,74,.45)}
 .gcard img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .gcard .gcap{position:absolute;inset:auto 0 0 0;padding:2.4rem 1rem .9rem;background:linear-gradient(to top,rgba(0,0,0,.82),transparent);display:flex;flex-direction:column;gap:.05rem}
@@ -161,7 +165,7 @@ main{position:relative;z-index:2}
 .gtile{display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem;background:
   radial-gradient(120% 90% at 100% 0%,hsl(var(--hue) 85% 55% / .5),transparent 60%),
   linear-gradient(160deg,hsl(var(--hue) 55% 18%),hsl(calc(var(--hue) + 40) 60% 7%))}
-.gtile::before{content:"";position:absolute;right:-18%;top:-12%;width:80%;aspect-ratio:1;border-radius:50%;border:2px solid hsl(var(--hue) 90% 70% / .28);box-shadow:inset 0 0 0 26px hsl(var(--hue) 90% 70% / .06)}
+.gtile::before{content:"";position:absolute;right:-18%;top:-12%;width:80%;height:0;padding-bottom:80%;border-radius:50%;border:2px solid hsl(var(--hue) 90% 70% / .28);box-shadow:inset 0 0 0 26px hsl(var(--hue) 90% 70% / .06)}
 .gtile .em{position:absolute;left:1.2rem;top:1rem;font-size:3.4rem;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .gtile b{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.4rem);line-height:1;letter-spacing:.03em}
 .gtile small{font-size:.72rem;letter-spacing:.22em;color:hsl(var(--hue) 95% 72%);margin-top:.3rem}
@@ -173,7 +177,7 @@ main{position:relative;z-index:2}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .lb-stage{display:grid;place-items:center;width:100%;min-height:0;height:100%}
 .lb-stage img{max-height:100%;max-width:min(92vw,900px);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:rise .4s both}
-.lb-stage .gtile{height:min(60vh,440px);aspect-ratio:4/5;border-radius:20px;border:1px solid var(--border);animation:rise .4s both}
+.lb-stage .gtile{--h:min(60vh,440px);--r:.8;height:var(--h);border-radius:20px;border:1px solid var(--border);animation:rise .4s both}
 .lb-stage .gtile .em{font-size:5rem}
 .lb-stage .gtile b{font-size:3rem}
 .lb-info{text-align:center;max-width:36rem;padding-top:1rem}
@@ -192,7 +196,7 @@ body.lb-open{overflow:hidden}
 @media(min-width:820px){.about{grid-template-columns:1fr 1fr}}
 .about p{margin-top:1.1rem;color:var(--muted)}
 .frame{border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 80px -30px rgba(61,139,255,.45),0 0 0 8px rgba(255,255,255,.03);transition:transform .2s;transform-style:preserve-3d;will-change:transform}
-.frame img{width:100%;aspect-ratio:588/330;object-fit:cover}
+.frame img{width:100%;height:auto}
 figcaption.cap{margin-top:.8rem;font-size:.78rem;color:var(--muted)}
 
 /* citations */
@@ -297,6 +301,33 @@ html,body{max-width:100%}
 .topbar{padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}
 @media(max-width:480px){.hero h1{font-size:clamp(3.4rem,17vw,5rem)}.btn{padding:.75rem 1.3rem;font-size:1.1rem}.logo{font-size:1.15rem}.pill{font-size:.75rem;padding:.4rem .8rem}.tl-tab .yr{font-size:1.35rem}}
 .logo,.pill{white-space:nowrap}
+
+/* ---- responsive fit ---- */
+@media(max-width:959px){
+  .hero-in{padding-top:6rem;gap:2rem}
+  .stack{width:min(100%,440px)}
+  section.block{padding-top:5rem}
+}
+@media(max-width:560px){
+  .wrap,.hero-in{padding-left:1rem;padding-right:1rem}
+  .dock a{width:clamp(34px,10.6vw,42px);height:clamp(34px,10.6vw,42px)}
+  .dock a svg{width:clamp(18px,5.4vw,21px);height:clamp(18px,5.4vw,21px)}
+  .dock{max-width:calc(100vw - 16px);padding:7px 7px}
+  .tl-panel{padding:1.3rem}.tl-panel h3{font-size:1.9rem}
+  .quiz h3{font-size:1.8rem}
+  .lb{padding-top:4rem}
+  .lb-nav{top:auto;bottom:6.2rem;translate:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .hero-in{padding-top:5rem;padding-bottom:6.5rem}
+  .stack{display:none}
+}
+@media(hover:none){.gcard:hover{transform:none;box-shadow:none}.btn:hover,.bcard:hover,.fcard:hover{transform:none}}
+
+/* touch devices: fewer always-running animations */
+@media(pointer:coarse){.orb,.pcard{animation:none}}
+
+@media(max-width:700px){#row2 .gtile{padding:.8rem}#row2 .gtile .em{font-size:1.7rem;left:.8rem;top:.7rem}#row2 .gtile b{font-size:1.3rem}#row2 .gtile small{font-size:.6rem;letter-spacing:.12em}#row1 .gtile b{font-size:1.7rem}}
 </style>
 </head>
 <body>
@@ -328,7 +359,7 @@ html,body{max-width:100%}
           <span class="sr-only">IT'S IN THE GAME.</span>
           <span aria-hidden="true">IT'S IN THE<br><em id="word">GAME.</em></span>
         </h1>
-        <p class="lead">EA SPORTS is the sports video game label of Electronic Arts. For over three decades it has made some of the best-selling games in the world, including Madden NFL and EA SPORTS FC.<span data-cite="1"></span></p>
+        <p class="lead">EA SPORTS is the sports video game label of Electronic Arts. For over three decades it has made some of the best-selling games in the world, including Madden NFL and EA SPORTS FC.<sup class="cite"><a href="#src-1" title="Electronic Arts — Wikipedia">[1]</a></sup></p>
         <div class="cta">
           <a class="btn btn-primary" href="#gallery">EXPLORE THE GAMES <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#timeline">SEE THE TIMELINE</a>
@@ -351,7 +382,7 @@ html,body{max-width:100%}
   </section>
 
   <!-- ============ TICKER ============ -->
-  <div class="marquee" aria-hidden="true"><div class="track" id="ticker"></div></div>
+  <div class="marquee" aria-hidden="true"><div class="track" id="ticker"><span>MADDEN NFL ✦</span><span>EA SPORTS FC ✦</span><span>NHL ✦</span><span>F1 ✦</span><span>COLLEGE FOOTBALL ✦</span><span>UFC ✦</span><span>PGA TOUR ✦</span><span>FIFA ✦</span><span>MADDEN NFL ✦</span><span>EA SPORTS FC ✦</span><span>NHL ✦</span><span>F1 ✦</span><span>COLLEGE FOOTBALL ✦</span><span>UFC ✦</span><span>PGA TOUR ✦</span><span>FIFA ✦</span></div></div>
 
   <!-- ============ HOW TO USE ============ -->
   <section class="block wrap" id="how" aria-label="How to use this guide">
@@ -372,7 +403,7 @@ html,body{max-width:100%}
       <p class="eyebrow">KEY DATES</p>
       <h2 class="display">THE STORY IN FOUR NUMBERS.</h2>
     </div>
-    <div class="bento" id="bento"></div>
+    <div class="bento" id="bento"><div class="bcard reveal" data-spot style="transition-delay:0ms"><div class="n" data-to="1982">1982</div><p>Electronic Arts founded by Trip Hawkins<sup class="cite"><a href="#src-1" title="Electronic Arts — Wikipedia">[1]</a></sup></p></div><div class="bcard reveal" data-spot style="transition-delay:90ms"><div class="n" data-to="1991">1991</div><p>EA SPORTS label introduced<sup class="cite"><a href="#src-2" title="EA Sports — Wikipedia">[2]</a></sup></p></div><div class="bcard reveal" data-spot style="transition-delay:180ms"><div class="n" data-to="1993">1993</div><p>“It's in the game” slogan debuts<sup class="cite"><a href="#src-2" title="EA Sports — Wikipedia">[2]</a></sup></p></div><div class="bcard reveal" data-spot style="transition-delay:270ms"><div class="n" data-to="2023">2023</div><p>FIFA series becomes EA SPORTS FC<sup class="cite"><a href="#src-4" title="EA Sports FC — Wikipedia">[4]</a></sup></p></div></div>
   </section>
 
   <!-- ============ MOVING GALLERY ============ -->
@@ -394,8 +425,8 @@ html,body{max-width:100%}
       <div class="reveal">
         <p class="eyebrow">THE BASICS</p>
         <h2 class="display">WHAT IS <span class="grad">EA SPORTS?</span></h2>
-        <p>Electronic Arts (EA) is an American video game company headquartered in Redwood City, California.<span data-cite="1"></span> EA SPORTS is its brand for sports simulation games. Its games use official licences — real leagues, teams, players and stadiums — to recreate sports as realistically as possible.<span data-cite="3"></span></p>
-        <p>Its best-known series cover American football (Madden NFL, College Football), soccer (EA SPORTS FC), ice hockey (NHL), Formula 1 (EA SPORTS F1), golf, and mixed martial arts (UFC).<span data-cite="3"></span></p>
+        <p>Electronic Arts (EA) is an American video game company headquartered in Redwood City, California.<sup class="cite"><a href="#src-1" title="Electronic Arts — Wikipedia">[1]</a></sup> EA SPORTS is its brand for sports simulation games. Its games use official licences — real leagues, teams, players and stadiums — to recreate sports as realistically as possible.<sup class="cite"><a href="#src-3" title="EA Sports — Wikipedia (franchises and licences)">[3]</a></sup></p>
+        <p>Its best-known series cover American football (Madden NFL, College Football), soccer (EA SPORTS FC), ice hockey (NHL), Formula 1 (EA SPORTS F1), golf, and mixed martial arts (UFC).<sup class="cite"><a href="#src-3" title="EA Sports — Wikipedia (franchises and licences)">[3]</a></sup></p>
       </div>
       <figure class="reveal about-fig">
         <div class="frame" data-tilt><img data-img="fc" alt="Players competing for the ball in an EA SPORTS FC match" width="588" height="330" loading="lazy" draggable="false"></div>
@@ -418,7 +449,7 @@ html,body{max-width:100%}
     <div class="reveal">
       <p class="eyebrow">EXPLORE</p>
       <h2 class="display">THE <span class="grad">FRANCHISES.</span></h2>
-      <p class="muted sub">Filter by sport, then tap a card to learn more.<span data-cite="3"></span></p>
+      <p class="muted sub">Filter by sport, then tap a card to learn more.<sup class="cite"><a href="#src-3" title="EA Sports — Wikipedia (franchises and licences)">[3]</a></sup></p>
       <div class="chips" id="chips" role="group" aria-label="Filter by sport"></div>
       <ul class="cards" id="cards"></ul>
     </div>
@@ -439,7 +470,7 @@ html,body{max-width:100%}
       <p class="eyebrow">REFERENCES</p>
       <h2 class="display">SOURCES.</h2>
       <p class="muted sub">Every numbered note on this page links to an entry below, so you can check the facts.</p>
-      <ol class="src" id="srcList"></ol>
+      <ol class="src" id="srcList"><li id="src-1"><a href="https://en.wikipedia.org/wiki/Electronic_Arts" target="_blank" rel="noopener noreferrer">Electronic Arts — Wikipedia</a></li><li id="src-2"><a href="https://en.wikipedia.org/wiki/EA_Sports" target="_blank" rel="noopener noreferrer">EA Sports — Wikipedia</a></li><li id="src-3"><a href="https://en.wikipedia.org/wiki/EA_Sports" target="_blank" rel="noopener noreferrer">EA Sports — Wikipedia (franchises and licences)</a></li><li id="src-4"><a href="https://en.wikipedia.org/wiki/EA_Sports_FC" target="_blank" rel="noopener noreferrer">EA Sports FC — Wikipedia</a></li></ol>
     </div>
   </section>
 </main>
@@ -486,6 +517,9 @@ window.IMAGES = {
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IMG = window.IMAGES || {};
+  // Report a problem on screen instead of silently leaving a blank page; one failure must not stop the rest.
+  const fail = (name, e) => { try { console.error(name, e); window.dispatchEvent(new ErrorEvent("error", { message: name + ": " + (e && e.message ? e.message : e) })); } catch (_) {} };
+  const safe = (name, f) => { try { f(); } catch (e) { fail(name, e); } };
 
   /* ============================================================
      DATA — edit the text below to change the site's content
@@ -618,22 +652,13 @@ window.IMAGES = {
   /* ============================================================
      TICKER
      ============================================================ */
-  $("#ticker").append(...[...TICKER, ...TICKER].map(t => el("span", { textContent: t + " ✦" })));
+  const tk = $("#ticker");
+  if (!tk.children.length) tk.append(...[...TICKER, ...TICKER].map(t => el("span", { textContent: t + " ✦" })));
 
   /* ============================================================
      KEY DATES (bento + count-up)
      ============================================================ */
-  const bento = $("#bento"), counters = [];
-  FACTS.forEach((f, i) => {
-    const num = el("div", { className: "n", textContent: reduce ? f.year : f.year - 60 });
-    num.dataset.to = f.year;
-    const card = el("div", { className: "bcard reveal" }, num, el("p", {}, f.text, cite(f.cite)));
-    card.style.transitionDelay = i * 90 + "ms";
-    card.setAttribute("data-spot", "");
-    bento.append(card);
-    revIO.observe(card);
-    counters.push(num);
-  });
+  const counters = $$("#bento .n");
   const countIO = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     countIO.unobserve(e.target);
@@ -656,7 +681,7 @@ window.IMAGES = {
       const img = el("img", { src: IMG[item.key] || "", alt: hidden ? "" : item.alt, draggable: false, loading: "eager" });
       b = el("button", { className: "gcard" }, img,
         el("span", { className: "gcap" }, el("small", { textContent: item.tag }), el("b", { textContent: item.title })));
-      b.style.aspectRatio = String(item.ratio);
+      b.style.setProperty("--r", item.ratio);
     } else {
       const f = F(item.f);
       b = el("button", { className: "gcard gtile" },
@@ -664,7 +689,7 @@ window.IMAGES = {
         el("small", { textContent: f.sport.toUpperCase() }),
         el("b", { textContent: f.name }));
       b.style.setProperty("--hue", f.hue);
-      b.style.aspectRatio = "4 / 5";
+      b.style.setProperty("--r", 0.8);
     }
     b.type = "button";
     b.dataset.i = i;
@@ -737,31 +762,33 @@ window.IMAGES = {
     return R;
   }
 
-  const n = GALLERY.length;
-  const forward = [...Array(n).keys()];
-  const backward = forward.map(i => (n - 1 - i + 3) % n);
-  makeRow($("#row1"), forward, 1, 46);
-  makeRow($("#row2"), backward, -1, 34);
-  rows.forEach(r => r.measure());
-  addEventListener("resize", () => rows.forEach(r => r.measure()));
-  addEventListener("load", () => rows.forEach(r => r.measure()));
-  rows.forEach(r => r.render());
+  safe("gallery", () => {
+    const n = GALLERY.length;
+    const forward = [...Array(n).keys()];
+    const backward = forward.map(i => (n - 1 - i + 3) % n);
+    makeRow($("#row1"), forward, 1, 46);
+    makeRow($("#row2"), backward, -1, 34);
+    rows.forEach(r => r.measure());
+    addEventListener("resize", () => rows.forEach(r => r.measure()));
+    addEventListener("load", () => rows.forEach(r => r.measure()));
+    rows.forEach(r => r.render());
 
-  let last = performance.now();
-  (function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    for (const R of rows) {
-      if (!R.visible) continue;
-      const paused = reduce || lbOpen || R.hover || R.focus || R.drag;
-      if (!R.drag) {
-        R.mult += ((paused ? 0 : 1) - R.mult) * Math.min(1, dt * 5);
-        R.x += R.dir * R.speed * R.mult * dt + R.mom * dt;
-        R.mom *= Math.pow(0.02, dt);
-        R.render();
+    let last = performance.now();
+    (function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      for (const R of rows) {
+        if (!R.visible) continue;
+        const paused = reduce || lbOpen || R.hover || R.focus || R.drag;
+        if (!R.drag) {
+          R.mult += ((paused ? 0 : 1) - R.mult) * Math.min(1, dt * 5);
+          R.x += R.dir * R.speed * R.mult * dt + R.mom * dt;
+          R.mom *= Math.pow(0.02, dt);
+          R.render();
+        }
       }
-    }
-    requestAnimationFrame(loop);
-  })(last);
+      requestAnimationFrame(loop);
+    })(last);
+  });
 
   /* ---------- lightbox ---------- */
   const lb = $("#lb"), stage = $("#lbStage");
@@ -837,7 +864,7 @@ window.IMAGES = {
   /* ============================================================
      TIMELINE
      ============================================================ */
-  (() => {
+  safe("timeline", () => {
     const root = $("#tl");
     let act = 0;
     const list = el("div", { className: "tl-bar", role: "tablist", ariaLabel: "EA SPORTS milestones" });
@@ -881,12 +908,12 @@ window.IMAGES = {
       else if (k === "End") { e.preventDefault(); set(MILESTONES.length - 1, true); }
     });
     set(0);
-  })();
+  });
 
   /* ============================================================
      FRANCHISES
      ============================================================ */
-  (() => {
+  safe("franchises", () => {
     const chips = $("#chips"), cards = $("#cards");
     const sports = ["All", ...new Set(FRANCHISES.map(f => f.sport))];
     let filter = "All", open = null;
@@ -914,7 +941,7 @@ window.IMAGES = {
       chips.append(b);
     });
     render();
-  })();
+  });
 
   // cursor spotlight on cards (delegated so it also covers re-rendered cards)
   document.addEventListener("pointermove", e => {
@@ -928,7 +955,7 @@ window.IMAGES = {
   /* ============================================================
      QUIZ
      ============================================================ */
-  (() => {
+  safe("quiz", () => {
     const box = $("#quizBox");
     let i = 0, score = 0, picked = null;
     function render() {
@@ -963,17 +990,18 @@ window.IMAGES = {
         el("h3", { textContent: q.q }), opts, fb);
     }
     render();
-  })();
+  });
 
   /* ============================================================
      SOURCES
      ============================================================ */
-  $("#srcList").append(...SOURCES.map(s => el("li", { id: `src-${s.n}` }, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", textContent: s.title }))));
+  const sl = $("#srcList");
+  if (!sl.children.length) sl.append(...SOURCES.map(s => el("li", { id: `src-${s.n}` }, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", textContent: s.title }))));
 
   /* ============================================================
      BOTTOM DOCK: active section + magnify-on-hover
      ============================================================ */
-  (() => {
+  safe("bottom dock", () => {
     const dock = $("#dock"), items = $$("a", dock);
     const map = Object.fromEntries(items.map(a => [a.dataset.s, a]));
     const spy = new IntersectionObserver(es => es.forEach(e => {
@@ -991,7 +1019,8 @@ window.IMAGES = {
       });
     });
     dock.addEventListener("pointerleave", () => items.forEach(a => a.style.setProperty("--s", 1)));
-  })();
+  });
+  window.__ready = true;
 })();
 </script>
 </body>
