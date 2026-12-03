@@ -1,613 +1,647 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import hq from "../assets/ea-hq.jpg.asset.json";
-import hawkins from "../assets/ea-hawkins.jpg.asset.json";
-import { Cite } from "../components/SiteChrome";
-import { PhotoSlideshow } from "../components/PhotoSlideshow";
-import { TiltCard } from "../components/TiltCard";
-import { gamePhotos as g } from "../components/photos";
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA SPORTS Explained — An Educational Guide</title>
+<meta name="description" content="Learn the history, games, business and impact of EA SPORTS, with analysis and cited sources.">
+<meta property="og:title" content="EA SPORTS Explained — An Educational Guide">
+<meta property="og:description" content="History, games, business model and analysis of EA SPORTS.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d12; --card:#12151c; --fg:#f4f5f7; --muted:#9aa1ae; --border:#262b36;
+    --primary:#ff4747; --primary-fg:#fff;
+    --display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
+    --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  button{font:inherit;color:inherit;background:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+  .display{font-family:var(--display);font-weight:400;letter-spacing:.02em;line-height:.95}
+  .eyebrow{font-family:var(--display);font-size:.95rem;letter-spacing:.3em;color:var(--primary)}
+  .muted{color:var(--muted)}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .btn{display:inline-block;padding:.75rem 1.5rem;font-family:var(--display);font-size:1.15rem;letter-spacing:.08em;text-decoration:none;transition:transform .2s,border-color .2s,color .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--primary);color:var(--primary-fg)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.4)}
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+  h2.display{font-size:clamp(2.6rem,6vw,3.8rem)}
 
-/* =====================================================================
-   DATA
-   ===================================================================== */
+  /* progress + nav */
+  #progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:100;pointer-events:none}
+  #progress i{display:block;height:100%;background:var(--primary);transform-origin:left;transform:scaleX(0)}
+  nav.top{position:fixed;inset:3px 0 auto 0;z-index:90;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  nav.top.solid{background:rgba(11,13,18,.88);backdrop-filter:blur(10px);border-color:var(--border)}
+  nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  nav.top .logo{font-family:var(--display);font-size:1.5rem;letter-spacing:.06em;text-decoration:none}
+  nav.top .logo b{color:var(--primary);font-weight:400}
+  nav.top ul{display:flex;gap:1.25rem;list-style:none;padding:0}
+  nav.top ul a{text-decoration:none;font-size:.85rem;color:var(--muted);transition:color .2s}
+  nav.top ul a:hover,nav.top ul a.on{color:var(--fg)}
+  @media(max-width:640px){nav.top ul li:nth-child(n+3){display:none}}
 
-const slides = [g.fifa20, g.madden, g.booth, g.fifa18, g.snow, g.stage, g.wcg];
-const ticker = ["MADDEN NFL", "EA SPORTS FC", "NHL", "F1", "COLLEGE FOOTBALL", "UFC", "PGA TOUR", "FIFA"];
-const heroWords = ["MADDEN.", "FC.", "NHL.", "F1.", "UFC.", "THE GAME."];
+  /* hero */
+  .hero{position:relative;overflow:hidden;--mx:50%;--my:40%;background:radial-gradient(120% 90% at 70% 10%,#2a1216 0%,var(--bg) 60%)}
+  .hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;transform:scale(1.08);will-change:transform}
+  .hero .fade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg),rgba(11,13,18,.6),transparent)}
+  .hero .spot{position:absolute;inset:0;opacity:0;transition:opacity .5s;pointer-events:none;background:radial-gradient(350px circle at var(--mx) var(--my),rgba(255,71,71,.22),transparent 70%)}
+  .hero:hover .spot{opacity:1}
+  .hero .in{position:relative;padding:8rem 1rem 5rem;max-width:72rem;margin:0 auto}
+  .hero h1{font-size:clamp(3.8rem,13vw,8rem);margin-top:1rem;max-width:56rem}
+  .hero h1 em{font-style:normal;color:var(--primary);display:inline-block}
+  .hero p.lead{margin-top:1.5rem;max-width:42rem;font-size:1.125rem}
+  .hero .cta{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem}
+  .rise{animation:rise .5s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
-const facts = [
-  { year: 1982, v: "Electronic Arts founded by Trip Hawkins", c: 1 },
-  { year: 1991, v: "EA SPORTS label introduced", c: 2 },
-  { year: 1993, v: "“It's in the game” slogan debuts", c: 2 },
-  { year: 2023, v: "FIFA series becomes EA SPORTS FC", c: 4 },
-];
+  /* facts */
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);max-width:72rem;margin:0 auto}
+  @media(min-width:640px){.facts{grid-template-columns:repeat(4,1fr)}}
+  .facts>div{background:var(--bg);padding:1.5rem}
+  .facts .n{font-family:var(--display);font-size:2.6rem;color:var(--primary);line-height:1}
+  .facts p{margin-top:.5rem;font-size:.9rem;color:var(--muted)}
 
-type Milestone = { year: string; title: string; text: string; cite: number };
-const milestones: Milestone[] = [
-  { year: "1982", title: "Electronic Arts is founded", text: "Trip Hawkins founds the company that would become one of the largest game publishers in the world.", cite: 1 },
-  { year: "1991", title: "The EA SPORTS label arrives", text: "EA groups its sports titles under a single brand, built around official licences and realism.", cite: 2 },
-  { year: "1993", title: "“It's in the game” debuts", text: "The slogan becomes the voice of the brand and stays associated with EA SPORTS for decades.", cite: 2 },
-  { year: "2023", title: "FIFA becomes EA SPORTS FC", text: "The long-running soccer series is renamed EA SPORTS FC, opening a new chapter for the franchise.", cite: 4 },
-];
+  /* marquee */
+  .marquee{margin-top:4rem;overflow:hidden;border-block:1px solid var(--border);padding:1rem 0}
+  .marquee .track{display:flex;width:max-content;gap:2.5rem;font-family:var(--display);font-size:clamp(2.4rem,6vw,3.8rem);white-space:nowrap;animation:scroll 40s linear infinite}
+  .marquee:hover .track{animation-play-state:paused}
+  .marquee span:nth-child(even){color:var(--primary)}
+  .marquee span:nth-child(odd){color:transparent;-webkit-text-stroke:1px var(--fg)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
 
-type Franchise = { name: string; sport: string; blurb: string };
-const franchises: Franchise[] = [
-  { name: "Madden NFL", sport: "Football", blurb: "EA's flagship American football series, built on official NFL licensing of teams, players and stadiums." },
-  { name: "College Football", sport: "Football", blurb: "American college football simulation, recreating the sport at the collegiate level." },
-  { name: "EA SPORTS FC", sport: "Soccer", blurb: "The soccer series formerly known as FIFA, renamed EA SPORTS FC in 2023." },
-  { name: "NHL", sport: "Hockey", blurb: "Ice hockey simulation covering the professional game." },
-  { name: "EA SPORTS F1", sport: "Motorsport", blurb: "Formula 1 racing simulation with real teams, drivers and circuits." },
-  { name: "PGA TOUR", sport: "Golf", blurb: "Golf simulation featuring professional tour play." },
-  { name: "UFC", sport: "Combat", blurb: "Mixed martial arts simulation based on the UFC." },
-];
+  section.block{padding-top:6rem}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease-out,transform .7s ease-out}
+  .reveal.in{opacity:1;transform:none}
 
-type Question = { q: string; options: string[]; answer: number; explain: string };
-const questions: Question[] = [
-  { q: "Who founded Electronic Arts?", options: ["Trip Hawkins", "John Madden", "Bill Gates", "Shigeru Miyamoto"], answer: 0, explain: "Trip Hawkins founded Electronic Arts in 1982." },
-  { q: "When was the EA SPORTS label introduced?", options: ["1982", "1991", "2005", "2023"], answer: 1, explain: "EA SPORTS was introduced as a label in 1991." },
-  { q: "Which slogan is tied to EA SPORTS?", options: ["Just do it", "It's in the game", "Play beyond", "Feel the game"], answer: 1, explain: "“It's in the game” debuted in 1993." },
-  { q: "What did the FIFA series become in 2023?", options: ["EA SPORTS FIFA+", "Madden FC", "EA SPORTS FC", "Ultimate Soccer"], answer: 2, explain: "The FIFA series was renamed EA SPORTS FC in 2023." },
-];
+  /* slideshow */
+  .slides{position:relative;max-width:72rem;margin:0 auto;padding:0 1rem}
+  .stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--card);border:1px solid var(--border);touch-action:pan-y}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none}
+  .slide.on{opacity:1;pointer-events:auto}
+  .slide img{width:100%;height:100%;object-fit:cover}
+  .slide.missing{display:grid;place-items:center;background:linear-gradient(135deg,#1c2130,#2a1216)}
+  .slide.missing img{display:none}
+  .slide.missing::before{content:attr(data-file);font-family:var(--display);font-size:1.6rem;color:var(--muted);letter-spacing:.1em}
+  .slide figcaption{position:absolute;inset:auto 0 0 0;padding:2.5rem 1rem 1rem;background:linear-gradient(to top,rgba(0,0,0,.75),transparent);font-size:.9rem}
+  .arrow{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);font-size:1.2rem;transition:background .2s}
+  .arrow:hover{background:var(--primary)}
+  .arrow.prev{left:1.75rem}.arrow.next{right:1.75rem}
+  .dots{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+  .dots button{width:28px;height:4px;background:var(--border);transition:background .3s,width .3s}
+  .dots button[aria-current="true"]{background:var(--primary);width:44px}
 
-const sections = [
-  { to: "/history", title: "History", text: "From John Madden Football to EA SPORTS FC — the key moments in order." },
-  { to: "/games", title: "Games", text: "The major franchises, the sports they cover and how they are made." },
-  { to: "/analysis", title: "Analysis", text: "Strengths, weaknesses, the Ultimate Team model and criticism." },
-  { to: "/sources", title: "Sources", text: "Every reference used on this site, so you can check the facts." },
-] as const;
+  /* about */
+  .about{display:grid;gap:2.5rem;align-items:center}
+  @media(min-width:768px){.about{grid-template-columns:1fr 1fr}}
+  .about h2{font-size:2.6rem}
+  .about p{margin-top:1rem;color:var(--muted)}
+  .photo{border-left:4px solid var(--primary);background:var(--card);min-height:220px;aspect-ratio:4/3;position:relative;overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .photo.missing::before{content:"assets/ea-hawkins.jpg";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-family:var(--display);letter-spacing:.1em}
+  .photo.missing img{display:none}
+  figcaption.cap{margin-top:.5rem;font-size:.75rem;color:var(--muted)}
 
-/* =====================================================================
-   INTERACTIVE HELPERS
-   ===================================================================== */
+  /* citations */
+  sup.cite a{color:var(--primary);text-decoration:none;font-size:.7em;margin-left:1px;padding:0 1px}
+  sup.cite a:hover{text-decoration:underline}
 
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+  /* timeline */
+  .tl-bar{position:relative;display:flex;justify-content:space-between}
+  .tl-bar .rail,.tl-bar .fill{position:absolute;left:0;top:11px;height:1px}
+  .tl-bar .rail{right:0;background:var(--border)}
+  .tl-bar .fill{background:var(--primary);transition:width .5s}
+  .tl-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:0}
+  .tl-tab .dot{z-index:1;width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--bg);transition:all .3s}
+  .tl-tab:hover .dot{border-color:var(--primary)}
+  .tl-tab.past .dot,.tl-tab.on .dot{background:var(--primary);border-color:var(--primary)}
+  .tl-tab.on .dot{transform:scale(1.25)}
+  .tl-tab .yr{font-family:var(--display);font-size:1.6rem;color:var(--muted);transition:color .3s}
+  .tl-tab.on .yr{color:var(--primary)}
+  .tl-panel{margin-top:2rem;border-left:4px solid var(--primary);background:var(--card);padding:1.5rem}
+  .tl-panel h3{font-family:var(--display);font-weight:400;font-size:2rem}
+  .tl-panel p{margin-top:.5rem;max-width:42rem;color:var(--muted)}
+  .tl-panel .nav{margin-top:1rem;display:flex;gap:.75rem}
+  .sm-btn{border:1px solid var(--border);padding:.25rem .75rem;font-size:.85rem;transition:border-color .2s}
+  .sm-btn:hover{border-color:var(--primary)}
 
-function useInView<T extends Element>(threshold = 0.2) {
-  const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
-      setSeen(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return { ref, seen };
-}
+  /* franchises */
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}
+  .chip{border:1px solid var(--border);padding:.35rem 1rem;font-family:var(--display);font-size:1.1rem;letter-spacing:.08em;transition:all .2s}
+  .chip:hover{border-color:var(--primary)}
+  .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+  .cards{list-style:none;padding:0;margin-top:1.5rem;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .fcard{width:100%;height:100%;text-align:left;border:1px solid var(--border);background:var(--bg);padding:1.25rem;transition:transform .2s,border-color .2s,background .2s}
+  .fcard:hover{transform:translateY(-2px);border-color:var(--primary)}
+  .fcard[aria-expanded="true"]{background:var(--card);border-color:var(--primary)}
+  .fcard .sp{font-size:.7rem;letter-spacing:.25em;color:var(--primary)}
+  .fcard .nm{display:flex;justify-content:space-between;align-items:center;margin-top:.25rem;font-family:var(--display);font-size:1.7rem}
+  .fcard .pl{transition:transform .2s}
+  .fcard[aria-expanded="true"] .pl{transform:rotate(45deg)}
+  .fcard .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s,opacity .3s,margin .3s}
+  .fcard[aria-expanded="true"] .more{grid-template-rows:1fr;opacity:1;margin-top:.75rem}
+  .fcard .more p{overflow:hidden;font-size:.9rem;color:var(--muted)}
 
-function ScrollProgress() {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setP(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1">
-      <div className="h-full origin-left bg-primary" style={{ transform: `scaleX(${p})` }} />
-    </div>
-  );
-}
+  /* quiz */
+  .quiz{border:1px solid var(--border);background:var(--card);padding:1.5rem}
+  @media(min-width:640px){.quiz{padding:2rem}}
+  .quiz .meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+  .quiz .bar{margin-top:.5rem;height:4px;background:var(--border)}
+  .quiz .bar i{display:block;height:100%;background:var(--primary);transition:width .5s}
+  .quiz h3{margin-top:1.5rem;font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.1}
+  .opts{margin-top:1rem;display:grid;gap:.5rem}
+  @media(min-width:640px){.opts{grid-template-columns:1fr 1fr}}
+  .opt{border:1px solid var(--border);padding:.75rem 1rem;text-align:left;transition:all .2s}
+  .opt:not(:disabled):hover{transform:translateY(-2px);border-color:var(--primary)}
+  .opt.right{border-color:#22c55e;background:rgba(34,197,94,.1)}
+  .opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.1)}
+  .opt.dim{opacity:.5}
+  .quiz .fb{min-height:3.5rem;margin-top:1rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+  .quiz .fb p{max-width:36rem;font-size:.9rem;color:var(--muted)}
+  .quiz .score{text-align:center;padding:1rem}
+  .quiz .score .big{font-family:var(--display);font-size:5rem;color:var(--primary);line-height:1}
 
-function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const { ref, seen } = useInView<HTMLDivElement>(0.12);
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
-        seen ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+  /* section cards */
+  .tour{display:grid;gap:1rem;margin-top:2rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .tilt{perspective:800px}
+  .tilt a{display:block;height:100%;border:1px solid var(--border);background:var(--card);padding:1.5rem;text-decoration:none;transition:border-color .2s,transform .15s;transform-style:preserve-3d;will-change:transform}
+  .tilt a:hover{border-color:var(--primary)}
+  .tilt .no{font-family:var(--display);font-size:3rem;color:var(--primary);line-height:1}
+  .tilt h3{font-family:var(--display);font-weight:400;font-size:2rem;margin-top:.5rem}
+  .tilt p{margin-top:.5rem;font-size:.9rem;color:var(--muted)}
 
-function CountUp({ to, from, duration = 1400 }: { to: number; from?: number; duration?: number }) {
-  const { ref, seen } = useInView<HTMLSpanElement>(0.4);
-  const start = from ?? Math.max(0, to - 60);
-  const [val, setVal] = useState(start);
-  useEffect(() => {
-    if (!seen) return;
-    if (prefersReducedMotion()) {
-      setVal(to);
-      return;
-    }
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - t0) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(start + (to - start) * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, to, start, duration]);
-  return (
-    <span ref={ref} aria-label={String(to)}>
-      {val}
-    </span>
-  );
-}
+  /* sources + footer */
+  ol.src{margin-top:1.5rem;padding-left:1.5rem;display:grid;gap:.75rem}
+  ol.src li{padding-left:.25rem;scroll-margin-top:90px}
+  ol.src li:target{color:var(--primary)}
+  ol.src a{color:var(--primary)}
+  footer{margin-top:6rem;border-top:1px solid var(--border);padding:2rem 1rem;text-align:center;font-size:.85rem;color:var(--muted)}
+  #top{position:fixed;right:1rem;bottom:1rem;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:0;opacity:0;pointer-events:none;transition:opacity .3s,transform .2s;z-index:80}
+  #top.show{opacity:1;pointer-events:auto}#top:hover{transform:translateY(-3px)}
 
-function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const id = setInterval(() => setI((n) => (n + 1) % words.length), interval);
-    return () => clearInterval(id);
-  }, [words.length, interval]);
-  return (
-    <span className="relative inline-block align-bottom">
-      <span key={i} className="inline-block animate-[riseIn_0.5s_ease-out] text-primary">
-        {words[i]}
-      </span>
-    </span>
-  );
-}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .marquee .track{animation:none}
+    .rise{animation:none}
+    .hero img.bg{transform:none}
+  }
+</style>
+</head>
+<body>
 
-function Timeline({ items }: { items: Milestone[] }) {
-  const [active, setActive] = useState(0);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+<div id="progress" aria-hidden="true"><i></i></div>
 
-  const go = (n: number) => {
-    const next = (n + items.length) % items.length;
-    setActive(next);
-    refs.current[next]?.focus();
-  };
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      go(active + 1);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      go(active - 1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      go(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      go(items.length - 1);
-    }
-  };
+<nav class="top" id="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="logo" href="#top-of-page">EA <b>SPORTS</b> EXPLAINED</a>
+    <ul>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#franchises">Franchises</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+  </div>
+</nav>
 
-  const m = items[active];
-  return (
-    <div>
-      <div role="tablist" aria-label="EA SPORTS milestones" onKeyDown={onKey} className="relative flex justify-between">
-        <div aria-hidden className="absolute left-0 right-0 top-[11px] h-px bg-border" />
-        <div
-          aria-hidden
-          className="absolute left-0 top-[11px] h-px bg-primary transition-all duration-500"
-          style={{ width: `${items.length > 1 ? (active / (items.length - 1)) * 100 : 0}%` }}
-        />
-        {items.map((it, i) => (
-          <button
-            key={it.year}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            role="tab"
-            id={`tl-tab-${i}`}
-            aria-selected={i === active}
-            aria-controls="tl-panel"
-            tabIndex={i === active ? 0 : -1}
-            onClick={() => setActive(i)}
-            className="group relative flex flex-col items-center gap-2 focus:outline-none"
-          >
-            <span
-              className={`z-10 block h-6 w-6 rounded-full border-2 transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
-                i <= active ? "border-primary bg-primary" : "border-border bg-background group-hover:border-primary"
-              } ${i === active ? "scale-125" : ""}`}
-            />
-            <span className={`font-display text-xl transition-colors sm:text-2xl ${i === active ? "text-primary" : "text-muted-foreground"}`}>
-              {it.year}
-            </span>
-          </button>
-        ))}
-      </div>
+<main id="top-of-page">
 
-      <div
-        role="tabpanel"
-        id="tl-panel"
-        aria-labelledby={`tl-tab-${active}`}
-        key={active}
-        className="mt-8 animate-[riseIn_0.4s_ease-out] border-l-4 border-primary bg-card p-6"
-      >
-        <h3 className="font-display text-3xl">{m.title}</h3>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
-          {m.text}
-          <Cite n={m.cite} />
-        </p>
-        <div className="mt-4 flex gap-3">
-          <button onClick={() => go(active - 1)} className="border border-border px-3 py-1 text-sm transition-colors hover:border-primary">
-            ← Previous
-          </button>
-          <button onClick={() => go(active + 1)} className="border border-border px-3 py-1 text-sm transition-colors hover:border-primary">
-            Next →
-          </button>
-        </div>
+  <header class="hero" id="hero">
+    <img class="bg" id="heroImg" src="assets/ea-hq.jpg" alt="Electronic Arts headquarters in Redwood City, California" width="1920" height="1280" fetchpriority="high" onerror="this.style.display='none'">
+    <div class="fade"></div>
+    <div class="spot" aria-hidden="true"></div>
+    <div class="in">
+      <p class="eyebrow">AN EDUCATIONAL GUIDE</p>
+      <h1 class="display">
+        <span class="sr-only">IT'S IN THE GAME.</span>
+        <span aria-hidden="true">IT'S IN THE <em id="word">GAME.</em></span>
+      </h1>
+      <p class="lead muted">EA SPORTS is the sports video game label of Electronic Arts. For over three decades it has made some of the best-selling games in the world, including Madden NFL and EA SPORTS FC.<span data-cite="1"></span></p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#timeline">START LEARNING →</a>
+        <a class="btn btn-ghost" href="#quiz">TAKE THE QUIZ</a>
       </div>
     </div>
-  );
-}
+  </header>
 
-function FranchiseExplorer({ items }: { items: Franchise[] }) {
-  const sports = ["All", ...Array.from(new Set(items.map((i) => i.sport)))];
-  const [filter, setFilter] = useState("All");
-  const [open, setOpen] = useState<string | null>(null);
-  const shown = filter === "All" ? items : items.filter((i) => i.sport === filter);
+  <section class="facts" id="facts" aria-label="Key dates"></section>
 
-  return (
-    <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by sport">
-        {sports.map((s) => (
-          <button
-            key={s}
-            onClick={() => {
-              setFilter(s);
-              setOpen(null);
-            }}
-            aria-pressed={filter === s}
-            className={`border px-4 py-1.5 font-display tracking-wider transition-colors ${
-              filter === s ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"
-            }`}
-          >
-            {s.toUpperCase()}
-          </button>
-        ))}
-      </div>
+  <div class="marquee" aria-hidden="true"><div class="track" id="ticker"></div></div>
 
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((f, i) => {
-          const isOpen = open === f.name;
-          return (
-            <li key={f.name} style={{ animationDelay: `${i * 60}ms` }} className="animate-[riseIn_0.4s_ease-out_both]">
-              <button
-                onClick={() => setOpen(isOpen ? null : f.name)}
-                aria-expanded={isOpen}
-                className={`block h-full w-full border p-5 text-left transition-all hover:-translate-y-0.5 ${
-                  isOpen ? "border-primary bg-card" : "border-border bg-background hover:border-primary"
-                }`}
-              >
-                <div className="text-xs tracking-[0.25em] text-primary">{f.sport.toUpperCase()}</div>
-                <div className="mt-1 flex items-center justify-between font-display text-2xl">
-                  {f.name}
-                  <span aria-hidden className={`transition-transform ${isOpen ? "rotate-45" : ""}`}>
-                    +
-                  </span>
-                </div>
-                <div className={`grid transition-all duration-300 ${isOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                  <p className="overflow-hidden text-sm text-muted-foreground">{f.blurb}</p>
-                </div>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+  <section class="block">
+    <div class="wrap reveal">
+      <p class="eyebrow">IN PICTURES</p>
+      <h2 class="display">THE GAMES, LIVE.</h2>
+      <p class="muted" style="margin:.5rem 0 2rem;max-width:42rem">Real photos of fans and pros playing EA SPORTS games at trade shows and tournaments.</p>
     </div>
-  );
-}
+    <div class="slides reveal" id="slideshow" role="region" aria-roledescription="carousel" aria-label="Photo slideshow" tabindex="0">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <button class="arrow prev" id="prev" aria-label="Previous photo">←</button>
+      <button class="arrow next" id="next" aria-label="Next photo">→</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
 
-function Quiz({ questions }: { questions: Question[] }) {
-  const [i, setI] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(false);
-
-  const q = questions[i];
-  const choose = (n: number) => {
-    if (picked !== null) return;
-    setPicked(n);
-    if (n === q.answer) setScore((s) => s + 1);
-  };
-  const next = () => {
-    if (i + 1 >= questions.length) setDone(true);
-    else {
-      setI(i + 1);
-      setPicked(null);
-    }
-  };
-  const reset = () => {
-    setI(0);
-    setPicked(null);
-    setScore(0);
-    setDone(false);
-  };
-
-  if (done) {
-    const pct = Math.round((score / questions.length) * 100);
-    return (
-      <div className="border border-border bg-card p-8 text-center">
-        <div className="font-display text-7xl text-primary">
-          {score}/{questions.length}
-        </div>
-        <p className="mt-2 text-muted-foreground">
-          {pct === 100 ? "Perfect score — you're in the game." : pct >= 50 ? "Solid. Skim the History page to lock it in." : "Good start. Read the guide and try again."}
-        </p>
-        <button onClick={reset} className="mt-6 bg-primary px-6 py-3 font-display tracking-wider text-primary-foreground transition-transform hover:-translate-y-0.5">
-          TRY AGAIN
-        </button>
+  <section class="block wrap">
+    <div class="about">
+      <div class="reveal">
+        <h2 class="display">What is EA SPORTS?</h2>
+        <p>Electronic Arts (EA) is an American video game company headquartered in Redwood City, California.<span data-cite="1"></span> EA SPORTS is its brand for sports simulation games. Its games use official licences — real leagues, teams, players and stadiums — to recreate sports as realistically as possible.<span data-cite="3"></span></p>
+        <p>Its best-known series cover American football (Madden NFL, College Football), soccer (EA SPORTS FC), ice hockey (NHL), Formula 1 (EA SPORTS F1), golf, and mixed martial arts (UFC).<span data-cite="3"></span></p>
       </div>
-    );
+      <figure class="reveal">
+        <div class="photo" id="hawkins"><img src="assets/ea-hawkins.jpg" alt="Trip Hawkins, founder of Electronic Arts, in 2013" width="1280" height="960" loading="lazy" onerror="this.parentElement.classList.add('missing')"></div>
+        <figcaption class="cap">Trip Hawkins, EA founder, 2013. Photo: Intel Free Press, CC BY-SA 2.0.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block wrap" id="timeline">
+    <div class="reveal">
+      <p class="eyebrow">INTERACTIVE</p>
+      <h2 class="display" style="margin-bottom:2.5rem">THE TIMELINE.</h2>
+      <div id="tl"></div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="franchises">
+    <div class="reveal">
+      <p class="eyebrow">EXPLORE</p>
+      <h2 class="display">THE FRANCHISES.</h2>
+      <p class="muted" style="margin-top:.5rem;max-width:42rem">Filter by sport, then tap a card to learn more.<span data-cite="3"></span></p>
+      <div class="chips" id="chips" role="group" aria-label="Filter by sport"></div>
+      <ul class="cards" id="cards"></ul>
+    </div>
+  </section>
+
+  <section class="block wrap" id="quiz" style="max-width:56rem">
+    <div class="reveal">
+      <p class="eyebrow">TEST YOURSELF</p>
+      <h2 class="display" style="margin-bottom:2rem">QUICK QUIZ.</h2>
+      <div class="quiz" id="quizBox"></div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="reveal"><h2 class="display" style="font-size:2.6rem">How this guide is organised</h2></div>
+    <div class="tour" id="tour"></div>
+  </section>
+
+  <section class="block wrap" id="sources">
+    <div class="reveal">
+      <p class="eyebrow">REFERENCES</p>
+      <h2 class="display">SOURCES.</h2>
+      <p class="muted" style="margin-top:.5rem">Every numbered note on this page links to an entry below, so you can check the facts.</p>
+      <ol class="src" id="srcList"></ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>An independent educational guide. EA, EA SPORTS and related names are trademarks of Electronic Arts Inc. Not affiliated with or endorsed by EA.</p>
+</footer>
+
+<button id="top" aria-label="Back to top">↑</button>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= DATA (edit me) ================= */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Citation numbers map to this list. Replace with your own references as needed.
+  const SOURCES = [
+    { n: 1, title: "Electronic Arts — Wikipedia", url: "https://en.wikipedia.org/wiki/Electronic_Arts" },
+    { n: 2, title: "EA Sports — Wikipedia", url: "https://en.wikipedia.org/wiki/EA_Sports" },
+    { n: 3, title: "EA Sports — Wikipedia (franchises and licences)", url: "https://en.wikipedia.org/wiki/EA_Sports" },
+    { n: 4, title: "EA Sports FC — Wikipedia", url: "https://en.wikipedia.org/wiki/EA_Sports_FC" },
+  ];
+
+  const HERO_WORDS = ["MADDEN.", "FC.", "NHL.", "F1.", "UFC.", "THE GAME."];
+  const TICKER = ["MADDEN NFL", "EA SPORTS FC", "NHL", "F1", "COLLEGE FOOTBALL", "UFC", "PGA TOUR", "FIFA"];
+
+  const FACTS = [
+    { year: 1982, text: "Electronic Arts founded by Trip Hawkins", cite: 1 },
+    { year: 1991, text: "EA SPORTS label introduced", cite: 2 },
+    { year: 1993, text: "“It's in the game” slogan debuts", cite: 2 },
+    { year: 2023, text: "FIFA series becomes EA SPORTS FC", cite: 4 },
+  ];
+
+  // Put your photos in assets/photos/. Missing files show a placeholder instead of breaking.
+  const PHOTOS = [
+    { file: "fifa20.jpg",  alt: "Players at a FIFA 20 event",          cap: "FIFA 20" },
+    { file: "madden.jpg",  alt: "Fans playing Madden NFL",             cap: "Madden NFL" },
+    { file: "booth.jpg",   alt: "An EA SPORTS booth at a trade show",  cap: "Trade show booth" },
+    { file: "fifa18.jpg",  alt: "Players at a FIFA 18 event",          cap: "FIFA 18" },
+    { file: "snow.jpg",    alt: "An outdoor winter EA SPORTS event",   cap: "Winter event" },
+    { file: "stage.jpg",   alt: "A competition stage",                 cap: "On stage" },
+    { file: "wcg.jpg",     alt: "A tournament floor",                  cap: "World Cyber Games" },
+  ];
+
+  const MILESTONES = [
+    { year: "1982", title: "Electronic Arts is founded", text: "Trip Hawkins founds the company that would become one of the largest game publishers in the world.", cite: 1 },
+    { year: "1991", title: "The EA SPORTS label arrives", text: "EA groups its sports titles under a single brand, built around official licences and realism.", cite: 2 },
+    { year: "1993", title: "“It's in the game” debuts", text: "The slogan becomes the voice of the brand and stays associated with EA SPORTS for decades.", cite: 2 },
+    { year: "2023", title: "FIFA becomes EA SPORTS FC", text: "The long-running soccer series is renamed EA SPORTS FC, opening a new chapter for the franchise.", cite: 4 },
+  ];
+
+  const FRANCHISES = [
+    { name: "Madden NFL", sport: "Football", blurb: "EA's flagship American football series, built on official NFL licensing of teams, players and stadiums." },
+    { name: "College Football", sport: "Football", blurb: "American college football simulation, recreating the sport at the collegiate level." },
+    { name: "EA SPORTS FC", sport: "Soccer", blurb: "The soccer series formerly known as FIFA, renamed EA SPORTS FC in 2023." },
+    { name: "NHL", sport: "Hockey", blurb: "Ice hockey simulation covering the professional game." },
+    { name: "EA SPORTS F1", sport: "Motorsport", blurb: "Formula 1 racing simulation with real teams, drivers and circuits." },
+    { name: "PGA TOUR", sport: "Golf", blurb: "Golf simulation featuring professional tour play." },
+    { name: "UFC", sport: "Combat", blurb: "Mixed martial arts simulation based on the UFC." },
+  ];
+
+  const QUESTIONS = [
+    { q: "Who founded Electronic Arts?", options: ["Trip Hawkins", "John Madden", "Bill Gates", "Shigeru Miyamoto"], answer: 0, explain: "Trip Hawkins founded Electronic Arts in 1982." },
+    { q: "When was the EA SPORTS label introduced?", options: ["1982", "1991", "2005", "2023"], answer: 1, explain: "EA SPORTS was introduced as a label in 1991." },
+    { q: "Which slogan is tied to EA SPORTS?", options: ["Just do it", "It's in the game", "Play beyond", "Feel the game"], answer: 1, explain: "“It's in the game” debuted in 1993." },
+    { q: "What did the FIFA series become in 2023?", options: ["EA SPORTS FIFA+", "Madden FC", "EA SPORTS FC", "Ultimate Soccer"], answer: 2, explain: "The FIFA series was renamed EA SPORTS FC in 2023." },
+  ];
+
+  const TOUR = [
+    { href: "#timeline", title: "Timeline", text: "From the founding of EA to EA SPORTS FC — the key moments in order." },
+    { href: "#franchises", title: "Franchises", text: "The major series, the sports they cover and what they simulate." },
+    { href: "#quiz", title: "Quiz", text: "Test what you have learned with four quick questions." },
+    { href: "#sources", title: "Sources", text: "Every reference used on this page, so you can check the facts." },
+  ];
+
+  /* ================= HELPERS ================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    kids.flat().forEach(k => n.append(k));
+    return n;
+  };
+  const cite = n => {
+    const sup = el("sup", { className: "cite" });
+    sup.append(el("a", { href: `#src-${n}`, textContent: `[${n}]`, title: SOURCES.find(s => s.n === n)?.title || "" }));
+    return sup;
+  };
+  $$("[data-cite]").forEach(s => s.replaceWith(cite(+s.dataset.cite)));
+
+  /* ================= PROGRESS / NAV / BACK-TO-TOP ================= */
+  const bar = $("#progress i"), nav = $("#nav"), topBtn = $("#top"), hero = $("#hero"), heroImg = $("#heroImg");
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    nav.classList.toggle("solid", y > 40);
+    topBtn.classList.toggle("show", y > 600);
+    if (!reduce && y < hero.offsetHeight) heroImg.style.transform = `translate3d(0,${y * 0.25}px,0) scale(1.08)`;
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("resize", onScroll);
+  onScroll();
+  topBtn.onclick = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+
+  // highlight current nav link
+  const links = $$("nav.top ul a");
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["timeline", "franchises", "quiz", "sources"].forEach(id => spy.observe($("#" + id)));
+
+  /* ================= HERO ================= */
+  hero.addEventListener("pointermove", e => {
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty("--mx", e.clientX - r.left + "px");
+    hero.style.setProperty("--my", e.clientY - r.top + "px");
+  });
+  if (!reduce) {
+    const w = $("#word"); let i = 0;
+    setInterval(() => {
+      i = (i + 1) % HERO_WORDS.length;
+      w.textContent = HERO_WORDS[i];
+      w.classList.remove("rise"); void w.offsetWidth; w.classList.add("rise");
+    }, 2200);
   }
 
-  return (
-    <div className="border border-border bg-card p-6 sm:p-8">
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          Question {i + 1} of {questions.length}
-        </span>
-        <span>Score: {score}</span>
-      </div>
-      <div className="mt-2 h-1 bg-border" aria-hidden>
-        <div className="h-full bg-primary transition-all duration-500" style={{ width: `${((i + (picked !== null ? 1 : 0)) / questions.length) * 100}%` }} />
-      </div>
-      <h3 className="mt-6 font-display text-3xl">{q.q}</h3>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answer options">
-        {q.options.map((o, n) => {
-          const state = picked === null ? "idle" : n === q.answer ? "right" : n === picked ? "wrong" : "dim";
-          return (
-            <button
-              key={o}
-              onClick={() => choose(n)}
-              disabled={picked !== null}
-              className={`border px-4 py-3 text-left transition-all ${
-                state === "idle"
-                  ? "border-border hover:-translate-y-0.5 hover:border-primary"
-                  : state === "right"
-                    ? "border-green-500 bg-green-500/10"
-                    : state === "wrong"
-                      ? "border-red-500 bg-red-500/10"
-                      : "border-border opacity-50"
-              }`}
-            >
-              {o}
-              {state === "right" && <span className="sr-only"> (correct)</span>}
-              {state === "wrong" && <span className="sr-only"> (incorrect)</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div aria-live="polite" className="min-h-[3.5rem]">
-        {picked !== null && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-xl text-sm text-muted-foreground">{q.explain}</p>
-            <button onClick={next} className="bg-primary px-5 py-2 font-display tracking-wider text-primary-foreground">
-              {i + 1 >= questions.length ? "SEE RESULT" : "NEXT →"}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+  /* ================= FACTS (count-up) ================= */
+  const factsEl = $("#facts"), counters = [];
+  FACTS.forEach(f => {
+    const num = el("div", { className: "n", textContent: reduce ? f.year : f.year - 60, ariaLabel: String(f.year) });
+    const p = el("p", {}, f.text, cite(f.cite));
+    factsEl.append(el("div", {}, num, p));
+    counters.push([num, f.year]);
+  });
+  const countIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    countIO.unobserve(e.target);
+    const to = +e.target.ariaLabel, from = to - 60, t0 = performance.now();
+    if (reduce) { e.target.textContent = to; return; }
+    (function tick(now) {
+      const t = Math.min(1, (now - t0) / 1400), k = 1 - Math.pow(1 - t, 3);
+      e.target.textContent = Math.round(from + (to - from) * k);
+      if (t < 1) requestAnimationFrame(tick);
+    })(t0);
+  }), { threshold: .4 });
+  counters.forEach(([n]) => countIO.observe(n));
 
-/* =====================================================================
-   ROUTE
-   ===================================================================== */
+  /* ================= TICKER ================= */
+  $("#ticker").append(...[...TICKER, ...TICKER].map(t => el("span", { textContent: t + " ✦" })));
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "EA SPORTS Explained — An Educational Guide" },
-      { name: "description", content: "Learn the history, games, business and impact of EA SPORTS, with analysis and cited sources." },
-      { property: "og:title", content: "EA SPORTS Explained — An Educational Guide" },
-      { property: "og:description", content: "History, games, business model and analysis of EA SPORTS." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
-});
+  /* ================= REVEAL ================= */
+  const revIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); revIO.unobserve(e.target); }
+  }), { threshold: .12 });
+  $$(".reveal").forEach(n => revIO.observe(n));
 
-function Index() {
-  const heroRef = useRef<HTMLElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  /* ================= SLIDESHOW ================= */
+  (() => {
+    const stage = $("#stage"), dots = $("#dots"), root = $("#slideshow");
+    let cur = 0, timer = null, paused = false;
+    const slides = PHOTOS.map((p, i) => {
+      const img = el("img", { src: `assets/photos/${p.file}`, alt: p.alt, loading: i ? "lazy" : "eager", draggable: false });
+      const fig = el("figure", { className: "slide" + (i ? "" : " on") }, img, el("figcaption", { textContent: p.cap }));
+      fig.dataset.file = `assets/photos/${p.file}`;
+      img.onerror = () => fig.classList.add("missing");
+      stage.append(fig);
+      dots.append(el("button", { ariaLabel: `Go to photo ${i + 1}`, onclick: () => go(i) }));
+      return fig;
+    });
+    const dotEls = $$("button", dots);
+    function go(n) {
+      slides[cur].classList.remove("on");
+      cur = (n + slides.length) % slides.length;
+      slides[cur].classList.add("on");
+      dotEls.forEach((d, i) => d.setAttribute("aria-current", i === cur));
+      restart();
+    }
+    function restart() { clearInterval(timer); if (!reduce && !paused) timer = setInterval(() => go(cur + 1), 5000); }
+    dotEls[0].setAttribute("aria-current", "true");
+    $("#prev").onclick = () => go(cur - 1);
+    $("#next").onclick = () => go(cur + 1);
+    root.addEventListener("mouseenter", () => { paused = true; clearInterval(timer); });
+    root.addEventListener("mouseleave", () => { paused = false; restart(); });
+    root.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") go(cur - 1);
+      if (e.key === "ArrowRight") go(cur + 1);
+    });
+    let sx = null;
+    stage.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+    stage.addEventListener("touchend", e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+    restart();
+  })();
 
-  // Hero: cursor spotlight + scroll parallax (skipped for reduced motion).
-  useEffect(() => {
-    const hero = heroRef.current;
-    const img = imgRef.current;
-    if (!hero || !img) return;
-    if (prefersReducedMotion()) return;
-
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = Math.min(window.scrollY, hero.offsetHeight);
-        img.style.transform = `translate3d(0, ${y * 0.25}px, 0) scale(1.08)`;
+  /* ================= TIMELINE ================= */
+  (() => {
+    const root = $("#tl");
+    let act = 0;
+    const list = el("div", { className: "tl-bar", role: "tablist", ariaLabel: "EA SPORTS milestones" });
+    const fill = el("div", { className: "fill" });
+    list.append(el("div", { className: "rail" }), fill);
+    const tabs = MILESTONES.map((m, i) => {
+      const b = el("button", { className: "tl-tab", role: "tab", id: `tl-tab-${i}` }, el("span", { className: "dot" }), el("span", { className: "yr", textContent: m.year }));
+      b.setAttribute("aria-controls", "tl-panel");
+      b.onclick = () => set(i);
+      list.append(b);
+      return b;
+    });
+    const panel = el("div", { className: "tl-panel", role: "tabpanel", id: "tl-panel" });
+    root.append(list, panel);
+    function set(n, focus) {
+      act = (n + MILESTONES.length) % MILESTONES.length;
+      const m = MILESTONES[act];
+      tabs.forEach((t, i) => {
+        t.classList.toggle("on", i === act);
+        t.classList.toggle("past", i < act);
+        t.setAttribute("aria-selected", i === act);
+        t.tabIndex = i === act ? 0 : -1;
       });
-    };
-    const onMove = (e: PointerEvent) => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      hero.style.setProperty("--my", `${e.clientY - r.top}px`);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    hero.addEventListener("pointermove", onMove);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      hero.removeEventListener("pointermove", onMove);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+      fill.style.width = (act / (MILESTONES.length - 1)) * 100 + "%";
+      panel.setAttribute("aria-labelledby", `tl-tab-${act}`);
+      panel.replaceChildren(
+        el("h3", { textContent: m.title }),
+        el("p", {}, m.text, cite(m.cite)),
+        el("div", { className: "nav" },
+          el("button", { className: "sm-btn", textContent: "← Previous", onclick: () => set(act - 1, true) }),
+          el("button", { className: "sm-btn", textContent: "Next →", onclick: () => set(act + 1, true) }))
+      );
+      if (!reduce) { panel.classList.remove("rise"); void panel.offsetWidth; panel.classList.add("rise"); }
+      if (focus) tabs[act].focus();
+    }
+    list.addEventListener("keydown", e => {
+      const k = e.key;
+      if (k === "ArrowRight" || k === "ArrowDown") { e.preventDefault(); set(act + 1, true); }
+      else if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); set(act - 1, true); }
+      else if (k === "Home") { e.preventDefault(); set(0, true); }
+      else if (k === "End") { e.preventDefault(); set(MILESTONES.length - 1, true); }
+    });
+    set(0);
+  })();
 
-  return (
-    <>
-      {/* Shared keyframes for the rotating word, timeline panel and franchise cards */}
-      <style>{`@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}`}</style>
+  /* ================= FRANCHISES ================= */
+  (() => {
+    const chips = $("#chips"), cards = $("#cards");
+    const sports = ["All", ...new Set(FRANCHISES.map(f => f.sport))];
+    let filter = "All", open = null;
+    function render() {
+      $$("button", chips).forEach(b => b.setAttribute("aria-pressed", b.dataset.s === filter));
+      cards.replaceChildren(...FRANCHISES.filter(f => filter === "All" || f.sport === filter).map((f, i) => {
+        const isOpen = open === f.name;
+        const b = el("button", { className: "fcard" },
+          el("div", { className: "sp", textContent: f.sport.toUpperCase() }),
+          el("div", { className: "nm" }, f.name, el("span", { className: "pl", textContent: "+", ariaHidden: "true" })),
+          el("div", { className: "more" }, el("p", { textContent: f.blurb })));
+        b.setAttribute("aria-expanded", isOpen);
+        b.onclick = () => { open = isOpen ? null : f.name; render(); };
+        const li = el("li", {}, b);
+        if (!reduce) { li.className = "rise"; li.style.animationDelay = i * 60 + "ms"; }
+        return li;
+      }));
+    }
+    sports.forEach(s => {
+      const b = el("button", { className: "chip", textContent: s.toUpperCase() });
+      b.dataset.s = s;
+      b.onclick = () => { filter = s; open = null; render(); };
+      chips.append(b);
+    });
+    render();
+  })();
 
-      <ScrollProgress />
+  /* ================= QUIZ ================= */
+  (() => {
+    const box = $("#quizBox");
+    let i = 0, score = 0, picked = null;
+    function render() {
+      if (i >= QUESTIONS.length) {
+        const pct = Math.round(score / QUESTIONS.length * 100);
+        box.replaceChildren(el("div", { className: "score" },
+          el("div", { className: "big", textContent: `${score}/${QUESTIONS.length}` }),
+          el("p", { className: "muted", style: "margin-top:.5rem", textContent: pct === 100 ? "Perfect score — you're in the game." : pct >= 50 ? "Solid. Skim the timeline to lock it in." : "Good start. Read the guide and try again." }),
+          el("button", { className: "btn btn-primary", style: "margin-top:1.5rem;border:0", textContent: "TRY AGAIN", onclick: () => { i = 0; score = 0; picked = null; render(); } })));
+        return;
+      }
+      const q = QUESTIONS[i];
+      const opts = el("div", { className: "opts", role: "group", ariaLabel: "Answer options" });
+      q.options.forEach((o, n) => {
+        const b = el("button", { className: "opt", textContent: o, disabled: picked !== null });
+        if (picked !== null) {
+          if (n === q.answer) { b.classList.add("right"); b.append(el("span", { className: "sr-only", textContent: " (correct)" })); }
+          else if (n === picked) { b.classList.add("wrong"); b.append(el("span", { className: "sr-only", textContent: " (incorrect)" })); }
+          else b.classList.add("dim");
+        }
+        b.onclick = () => { picked = n; if (n === q.answer) score++; render(); };
+        opts.append(b);
+      });
+      const fb = el("div", { className: "fb" });
+      fb.setAttribute("aria-live", "polite");
+      if (picked !== null) fb.append(el("p", { textContent: q.explain }),
+        el("button", { className: "btn btn-primary", style: "border:0;padding:.5rem 1.25rem;font-size:1rem", textContent: i + 1 >= QUESTIONS.length ? "SEE RESULT" : "NEXT →", onclick: () => { i++; picked = null; render(); } }));
+      const done = i + (picked !== null ? 1 : 0);
+      box.replaceChildren(
+        el("div", { className: "meta" }, el("span", { textContent: `Question ${i + 1} of ${QUESTIONS.length}` }), el("span", { textContent: `Score: ${score}` })),
+        el("div", { className: "bar" }, el("i", { style: `width:${done / QUESTIONS.length * 100}%` })),
+        el("h3", { textContent: q.q }), opts, fb);
+    }
+    render();
+  })();
 
-      <section ref={heroRef} className="group/hero relative overflow-hidden" style={{ ["--mx" as string]: "50%", ["--my" as string]: "40%" }}>
-        <img
-          ref={imgRef}
-          src={hq.url}
-          alt="Electronic Arts headquarters in Redwood City, California"
-          width={1920}
-          height={1280}
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover opacity-60 will-change-transform"
-          style={{ transform: "scale(1.08)" }}
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/hero:opacity-100"
-          style={{ background: "radial-gradient(350px circle at var(--mx) var(--my), color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%)" }}
-        />
-        <div className="relative mx-auto max-w-6xl px-4 pt-32 pb-20">
-          <p className="font-display text-sm tracking-[0.3em] text-primary">AN EDUCATIONAL GUIDE</p>
-          <h1 className="mt-4 max-w-4xl font-display text-6xl leading-[0.9] sm:text-8xl">
-            <span className="sr-only">IT'S IN THE GAME.</span>
-            <span aria-hidden>
-              IT'S IN THE <RotatingWord words={heroWords} />
-            </span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            EA SPORTS is the sports video game label of Electronic Arts. For over three decades it has made some of
-            the best-selling games in the world, including Madden NFL and EA SPORTS FC.<Cite n={1} />
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/history" className="inline-block bg-primary px-6 py-3 font-display tracking-wider text-primary-foreground transition-transform hover:-translate-y-0.5">
-              START LEARNING →
-            </Link>
-            <a href="#quiz" className="inline-block border border-foreground/40 px-6 py-3 font-display tracking-wider transition-colors hover:border-primary hover:text-primary">
-              TAKE THE QUIZ
-            </a>
-          </div>
-        </div>
-      </section>
+  /* ================= TOUR CARDS (tilt) ================= */
+  (() => {
+    const tour = $("#tour");
+    TOUR.forEach((t, i) => {
+      const a = el("a", { href: t.href }, el("div", { className: "no", textContent: "0" + (i + 1) }), el("h3", { textContent: t.title + " →" }), el("p", { textContent: t.text }));
+      const wrap = el("div", { className: "tilt reveal" }, a);
+      wrap.style.transitionDelay = i * 90 + "ms";
+      tour.append(wrap);
+      revIO.observe(wrap);
+      if (reduce || matchMedia("(pointer: coarse)").matches) return;
+      wrap.addEventListener("pointermove", e => {
+        const r = a.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        a.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+      });
+      wrap.addEventListener("pointerleave", () => a.style.transform = "");
+    });
+  })();
 
-      <section className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border px-0 sm:grid-cols-4">
-        {facts.map((f) => (
-          <div key={f.year} className="bg-background p-6">
-            <div className="font-display text-4xl text-primary">
-              <CountUp to={f.year} />
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">{f.v}<Cite n={f.c} /></p>
-          </div>
-        ))}
-      </section>
-
-      {/* Marquee: pauses on hover */}
-      <div aria-hidden className="group mt-16 overflow-hidden border-y border-border py-4">
-        <div className="animate-marquee flex w-max gap-10 font-display text-4xl whitespace-nowrap group-hover:[animation-play-state:paused] motion-reduce:animate-none sm:text-6xl">
-          {[...ticker, ...ticker].map((t, i) => (
-            <span key={i} className={i % 2 ? "text-primary" : "text-transparent [-webkit-text-stroke:1px_var(--foreground)]"}>{t} ✦</span>
-          ))}
-        </div>
-      </div>
-
-      <section className="pt-20">
-        <Reveal className="mx-auto mb-8 max-w-6xl px-4">
-          <p className="font-display text-sm tracking-[0.3em] text-primary">IN PICTURES</p>
-          <h2 className="font-display text-5xl sm:text-6xl">THE GAMES, LIVE.</h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Real photos of fans and pros playing EA SPORTS games at trade shows and tournaments.</p>
-        </Reveal>
-        <PhotoSlideshow photos={slides} />
-      </section>
-
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-20 md:grid-cols-2 md:items-center">
-        <Reveal>
-          <h2 className="font-display text-4xl">What is EA SPORTS?</h2>
-          <p className="mt-4 text-muted-foreground">
-            Electronic Arts (EA) is an American video game company headquartered in Redwood City, California.<Cite n={1} />{" "}
-            EA SPORTS is its brand for sports simulation games. Its games use official licences — real leagues,
-            teams, players and stadiums — to recreate sports as realistically as possible.<Cite n={3} />
-          </p>
-          <p className="mt-4 text-muted-foreground">
-            Its best-known series cover American football (Madden NFL, College Football), soccer (EA SPORTS FC),
-            ice hockey (NHL), Formula 1 (EA SPORTS F1), golf, and mixed martial arts (UFC).<Cite n={3} />
-          </p>
-        </Reveal>
-        <Reveal delay={150}>
-          <figure>
-            <img src={hawkins.url} alt="Trip Hawkins, founder of Electronic Arts, in 2013" width={1280} height={960} loading="lazy" className="w-full border-l-4 border-primary" />
-            <figcaption className="mt-2 text-xs text-muted-foreground">Trip Hawkins, EA founder, 2013. Photo: Intel Free Press, CC BY-SA 2.0.</figcaption>
-          </figure>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pt-24">
-        <Reveal>
-          <p className="font-display text-sm tracking-[0.3em] text-primary">INTERACTIVE</p>
-          <h2 className="mb-10 font-display text-5xl">THE TIMELINE.</h2>
-          <Timeline items={milestones} />
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pt-24">
-        <Reveal>
-          <p className="font-display text-sm tracking-[0.3em] text-primary">EXPLORE</p>
-          <h2 className="font-display text-5xl">THE FRANCHISES.</h2>
-          <p className="mb-8 mt-2 max-w-2xl text-muted-foreground">
-            Filter by sport, then tap a card to learn more.<Cite n={3} />
-          </p>
-          <FranchiseExplorer items={franchises} />
-        </Reveal>
-      </section>
-
-      <section id="quiz" className="mx-auto max-w-4xl scroll-mt-20 px-4 pt-24">
-        <Reveal>
-          <p className="font-display text-sm tracking-[0.3em] text-primary">TEST YOURSELF</p>
-          <h2 className="mb-8 font-display text-5xl">QUICK QUIZ.</h2>
-          <Quiz questions={questions} />
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-24">
-        <Reveal>
-          <h2 className="font-display text-4xl">How this guide is organised</h2>
-        </Reveal>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {sections.map((s, i) => (
-            <Reveal key={s.to} delay={i * 90} className="h-full">
-              <TiltCard className="h-full">
-                <Link to={s.to} className="block h-full border border-border bg-card p-6 transition-colors hover:border-primary">
-                  <div className="font-display text-5xl text-primary">0{i + 1}</div>
-                  <h3 className="mt-2 font-display text-3xl">{s.title} →</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
-                </Link>
-              </TiltCard>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
+  /* ================= SOURCES ================= */
+  $("#srcList").append(...SOURCES.map(s => el("li", { id: `src-${s.n}` }, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", textContent: s.title }))));
+})();
+</script>
+</body>
+</html>
