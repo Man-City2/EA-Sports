@@ -96,7 +96,6 @@
     ticking = false;
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    if (!reduce && y < hero.offsetHeight) hero.style.setProperty("--sy", `${y * 0.22}px`);
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener("resize", onScroll);
