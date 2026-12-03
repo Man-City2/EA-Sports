@@ -1,25 +1,12 @@
-/* Generated artwork used whenever a real image file is missing, so the page never needs an assets folder. */
-window.__art=function(key,label){
-  var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))%360;
-  if(key==="hero")h=355;
-  var h2=(h+40)%360;
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">'
-   +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+h+',55%,20%)"/><stop offset="1" stop-color="hsl('+h2+',65%,7%)"/></linearGradient></defs>'
-   +'<rect width="1600" height="900" fill="url(#g)"/>'
-   +'<polygon points="1000,0 1600,0 1600,900 600,900" fill="hsl('+h+',85%,55%)" opacity=".14"/>'
-   +'<polygon points="1250,0 1600,0 1600,900 900,900" fill="hsl('+h+',85%,55%)" opacity=".14"/>'
-   +'<g stroke="#fff" stroke-opacity=".16" stroke-width="5" fill="none"><rect x="90" y="90" width="1420" height="720"/><line x1="800" y1="90" x2="800" y2="810"/><circle cx="800" cy="450" r="200"/><rect x="90" y="300" width="220" height="300"/><rect x="1290" y="300" width="220" height="300"/></g>'
-   +(label?'<text x="800" y="490" text-anchor="middle" font-family="Bebas Neue,Impact,Arial Narrow,sans-serif" font-size="190" fill="#fff" fill-opacity=".92" letter-spacing="6">'+label.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</text>':'')
-   +'</svg>';
-  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-};
-
-document.addEventListener("DOMContentLoaded", function () {
 (() => {
   "use strict";
 
-  /* ================= DATA (edit me) ================= */
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const IMG = window.IMAGES || {};
+
+  /* ============================================================
+     DATA — edit the text below to change the site's content
+     ============================================================ */
 
   // Citation numbers map to this list. Replace with your own references as needed.
   const SOURCES = [
@@ -29,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
     { n: 4, title: "EA Sports FC — Wikipedia", url: "https://en.wikipedia.org/wiki/EA_Sports_FC" },
   ];
 
-  const HERO_WORDS = ["MADDEN.", "FC.", "NHL.", "F1.", "UFC.", "THE GAME."];
+  const HERO_WORDS = ["GAME.", "MADDEN.", "FC.", "NHL.", "F1.", "UFC."];
   const TICKER = ["MADDEN NFL", "EA SPORTS FC", "NHL", "F1", "COLLEGE FOOTBALL", "UFC", "PGA TOUR", "FIFA"];
 
   const FACTS = [
@@ -37,17 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
     { year: 1991, text: "EA SPORTS label introduced", cite: 2 },
     { year: 1993, text: "“It's in the game” slogan debuts", cite: 2 },
     { year: 2023, text: "FIFA series becomes EA SPORTS FC", cite: 4 },
-  ];
-
-  // Put your photos in assets/photos/. Missing files show a placeholder instead of breaking.
-  const PHOTOS = [
-    { file: "fifa20.jpg",  alt: "Players at a FIFA 20 event",          cap: "FIFA 20" },
-    { file: "madden.jpg",  alt: "Fans playing Madden NFL",             cap: "Madden NFL" },
-    { file: "booth.jpg",   alt: "An EA SPORTS booth at a trade show",  cap: "Trade show booth" },
-    { file: "fifa18.jpg",  alt: "Players at a FIFA 18 event",          cap: "FIFA 18" },
-    { file: "snow.jpg",    alt: "An outdoor winter EA SPORTS event",   cap: "Winter event" },
-    { file: "stage.jpg",   alt: "A competition stage",                 cap: "On stage" },
-    { file: "wcg.jpg",     alt: "A tournament floor",                  cap: "World Cyber Games" },
   ];
 
   const MILESTONES = [
@@ -58,13 +34,29 @@ document.addEventListener("DOMContentLoaded", function () {
   ];
 
   const FRANCHISES = [
-    { name: "Madden NFL", sport: "Football", blurb: "EA's flagship American football series, built on official NFL licensing of teams, players and stadiums." },
-    { name: "College Football", sport: "Football", blurb: "American college football simulation, recreating the sport at the collegiate level." },
-    { name: "EA SPORTS FC", sport: "Soccer", blurb: "The soccer series formerly known as FIFA, renamed EA SPORTS FC in 2023." },
-    { name: "NHL", sport: "Hockey", blurb: "Ice hockey simulation covering the professional game." },
-    { name: "EA SPORTS F1", sport: "Motorsport", blurb: "Formula 1 racing simulation with real teams, drivers and circuits." },
-    { name: "PGA TOUR", sport: "Golf", blurb: "Golf simulation featuring professional tour play." },
-    { name: "UFC", sport: "Combat", blurb: "Mixed martial arts simulation based on the UFC." },
+    { name: "Madden NFL", sport: "Football", emoji: "🏈", hue: 140, blurb: "EA's flagship American football series, built on official NFL licensing of teams, players and stadiums." },
+    { name: "College Football", sport: "Football", emoji: "🏈", hue: 28, blurb: "American college football simulation, recreating the sport at the collegiate level." },
+    { name: "EA SPORTS FC", sport: "Soccer", emoji: "⚽", hue: 215, blurb: "The soccer series formerly known as FIFA, renamed EA SPORTS FC in 2023." },
+    { name: "NHL", sport: "Hockey", emoji: "🏒", hue: 195, blurb: "Ice hockey simulation covering the professional game." },
+    { name: "EA SPORTS F1", sport: "Motorsport", emoji: "🏎️", hue: 355, blurb: "Formula 1 racing simulation with real teams, drivers and circuits." },
+    { name: "PGA TOUR", sport: "Golf", emoji: "⛳", hue: 95, blurb: "Golf simulation featuring professional tour play." },
+    { name: "UFC", sport: "Combat", emoji: "🥊", hue: 8, blurb: "Mixed martial arts simulation based on the UFC." },
+  ];
+  const F = name => FRANCHISES.find(f => f.name === name);
+
+  // Moving gallery. "img" items use photos from images.js (key must exist there).
+  // To add a photo: add a key to images.js, then add an "img" item here with its width/height ratio.
+  const GALLERY = [
+    { t: "img", key: "ufc", ratio: 1, title: "EA SPORTS UFC 6", tag: "COMBAT", text: "Ultimate Edition artwork for EA SPORTS UFC 6.", alt: "EA SPORTS UFC 6 Ultimate Edition artwork showing two fighters in mid-air" },
+    { t: "tile", f: "Madden NFL" },
+    { t: "img", key: "campus", ratio: 334 / 598, title: "College Football fan event", tag: "FOOTBALL", text: "Fans playing EA SPORTS College Football at an outdoor event.", alt: "Two people playing EA SPORTS College Football under a branded tent" },
+    { t: "tile", f: "EA SPORTS FC" },
+    { t: "img", key: "fc", ratio: 588 / 330, title: "EA SPORTS FC gameplay", tag: "SOCCER", text: "Players challenge for the ball in an EA SPORTS FC match.", alt: "Players competing for the ball in an EA SPORTS FC match" },
+    { t: "tile", f: "NHL" },
+    { t: "tile", f: "EA SPORTS F1" },
+    { t: "tile", f: "PGA TOUR" },
+    { t: "tile", f: "UFC" },
+    { t: "tile", f: "College Football" },
   ];
 
   const QUESTIONS = [
@@ -74,14 +66,9 @@ document.addEventListener("DOMContentLoaded", function () {
     { q: "What did the FIFA series become in 2023?", options: ["EA SPORTS FIFA+", "Madden FC", "EA SPORTS FC", "Ultimate Soccer"], answer: 2, explain: "The FIFA series was renamed EA SPORTS FC in 2023." },
   ];
 
-  const TOUR = [
-    { href: "#timeline", title: "Timeline", text: "From the founding of EA to EA SPORTS FC — the key moments in order." },
-    { href: "#franchises", title: "Franchises", text: "The major series, the sports they cover and what they simulate." },
-    { href: "#quiz", title: "Quiz", text: "Test what you have learned with four quick questions." },
-    { href: "#sources", title: "Sources", text: "Every reference used on this page, so you can check the facts." },
-  ];
-
-  /* ================= HELPERS ================= */
+  /* ============================================================
+     HELPERS
+     ============================================================ */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const el = (tag, props = {}, ...kids) => {
@@ -96,117 +83,274 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   $$("[data-cite]").forEach(s => s.replaceWith(cite(+s.dataset.cite)));
 
-  /* ================= PROGRESS / NAV / BACK-TO-TOP ================= */
-  const bar = $("#progress i"), nav = $("#nav"), topBtn = $("#top"), hero = $("#hero"), heroImg = $("#heroImg");
+  // Real photos: <img data-img="key"> and <div data-bg="key">
+  $$("[data-img]").forEach(i => { if (IMG[i.dataset.img]) i.src = IMG[i.dataset.img]; });
+  $$("[data-bg]").forEach(d => { if (IMG[d.dataset.bg]) d.style.backgroundImage = `url("${IMG[d.dataset.bg]}")`; });
+
+  /* ============================================================
+     SCROLL: progress bar + hero parallax
+     ============================================================ */
+  const bar = $("#progress i"), hero = $("#hero");
   let ticking = false;
   function onScroll() {
     ticking = false;
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    nav.classList.toggle("solid", y > 40);
-    topBtn.classList.toggle("show", y > 600);
-    if (!reduce && y < hero.offsetHeight) heroImg.style.transform = `translate3d(0,${y * 0.25}px,0) scale(1.08)`;
+    if (!reduce && y < hero.offsetHeight) hero.style.setProperty("--sy", `${y * 0.22}px`);
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener("resize", onScroll);
   onScroll();
-  topBtn.onclick = () => scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 
-  // highlight current nav link
-  const links = $$("nav.top ul a");
-  const spy = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  ["timeline", "franchises", "quiz", "sources"].forEach(id => spy.observe($("#" + id)));
-
-  /* ================= HERO ================= */
-  hero.addEventListener("pointermove", e => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty("--mx", e.clientX - r.left + "px");
-    hero.style.setProperty("--my", e.clientY - r.top + "px");
-  });
+  /* ============================================================
+     HERO: mouse parallax + rotating word
+     ============================================================ */
   if (!reduce) {
-    const w = $("#word"); let i = 0;
+    hero.addEventListener("pointermove", e => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5) * 2);
+      hero.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5) * 2);
+    });
+    hero.addEventListener("pointerleave", () => { hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
+
+    const w = $("#word"); let wi = 0;
     setInterval(() => {
-      i = (i + 1) % HERO_WORDS.length;
-      w.textContent = HERO_WORDS[i];
+      wi = (wi + 1) % HERO_WORDS.length;
+      w.textContent = HERO_WORDS[wi];
       w.classList.remove("rise"); void w.offsetWidth; w.classList.add("rise");
-    }, 2200);
+    }, 2300);
   }
 
-  /* ================= FACTS (count-up) ================= */
-  const factsEl = $("#facts"), counters = [];
-  FACTS.forEach(f => {
-    const num = el("div", { className: "n", textContent: reduce ? f.year : f.year - 60, ariaLabel: String(f.year) });
-    const p = el("p", {}, f.text, cite(f.cite));
-    factsEl.append(el("div", {}, num, p));
-    counters.push([num, f.year]);
+  /* ============================================================
+     SCROLL REVEAL
+     ============================================================ */
+  const revIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); revIO.unobserve(e.target); }
+  }), { threshold: 0.1 });
+  $$(".reveal").forEach(n => revIO.observe(n));
+
+  /* ============================================================
+     TICKER
+     ============================================================ */
+  $("#ticker").append(...[...TICKER, ...TICKER].map(t => el("span", { textContent: t + " ✦" })));
+
+  /* ============================================================
+     KEY DATES (bento + count-up)
+     ============================================================ */
+  const bento = $("#bento"), counters = [];
+  FACTS.forEach((f, i) => {
+    const num = el("div", { className: "n", textContent: reduce ? f.year : f.year - 60 });
+    num.dataset.to = f.year;
+    const card = el("div", { className: "bcard reveal" }, num, el("p", {}, f.text, cite(f.cite)));
+    card.style.transitionDelay = i * 90 + "ms";
+    card.setAttribute("data-spot", "");
+    bento.append(card);
+    revIO.observe(card);
+    counters.push(num);
   });
   const countIO = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     countIO.unobserve(e.target);
-    const to = +e.target.ariaLabel, from = to - 60, t0 = performance.now();
+    const to = +e.target.dataset.to, from = to - 60, t0 = performance.now();
     if (reduce) { e.target.textContent = to; return; }
     (function tick(now) {
-      const t = Math.min(1, (now - t0) / 1400), k = 1 - Math.pow(1 - t, 3);
+      const t = Math.min(1, (now - t0) / 1500), k = 1 - Math.pow(1 - t, 3);
       e.target.textContent = Math.round(from + (to - from) * k);
       if (t < 1) requestAnimationFrame(tick);
     })(t0);
-  }), { threshold: .4 });
-  counters.forEach(([n]) => countIO.observe(n));
+  }), { threshold: 0.5 });
+  counters.forEach(n => countIO.observe(n));
 
-  /* ================= TICKER ================= */
-  $("#ticker").append(...[...TICKER, ...TICKER].map(t => el("span", { textContent: t + " ✦" })));
-
-  /* ================= REVEAL ================= */
-  const revIO = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("in"); revIO.unobserve(e.target); }
-  }), { threshold: .12 });
-  $$(".reveal").forEach(n => revIO.observe(n));
-
-  /* ================= SLIDESHOW ================= */
-  (() => {
-    const stage = $("#stage"), dots = $("#dots"), root = $("#slideshow");
-    let cur = 0, timer = null, paused = false;
-    const slides = PHOTOS.map((p, i) => {
-      const img = el("img", { src: `assets/photos/${p.file}`, alt: p.alt, loading: i ? "lazy" : "eager", draggable: false });
-      const fig = el("figure", { className: "slide" + (i ? "" : " on") }, img, el("figcaption", { textContent: p.cap }));
-      fig.dataset.file = `assets/photos/${p.file}`;
-      img.onerror = () => { img.onerror = null; img.src = __art(p.file, p.cap); };
-      stage.append(fig);
-      dots.append(el("button", { ariaLabel: `Go to photo ${i + 1}`, onclick: () => go(i) }));
-      return fig;
-    });
-    const dotEls = $$("button", dots);
-    function go(n) {
-      slides[cur].classList.remove("on");
-      cur = (n + slides.length) % slides.length;
-      slides[cur].classList.add("on");
-      dotEls.forEach((d, i) => d.setAttribute("aria-current", i === cur));
-      restart();
+  /* ============================================================
+     MOVING GALLERY + LIGHTBOX
+     ============================================================ */
+  function makeCard(item, i, hidden) {
+    let b;
+    if (item.t === "img") {
+      const img = el("img", { src: IMG[item.key] || "", alt: hidden ? "" : item.alt, draggable: false, loading: "eager" });
+      b = el("button", { className: "gcard" }, img,
+        el("span", { className: "gcap" }, el("small", { textContent: item.tag }), el("b", { textContent: item.title })));
+      b.style.aspectRatio = String(item.ratio);
+    } else {
+      const f = F(item.f);
+      b = el("button", { className: "gcard gtile" },
+        el("span", { className: "em", textContent: f.emoji, ariaHidden: "true" }),
+        el("small", { textContent: f.sport.toUpperCase() }),
+        el("b", { textContent: f.name }));
+      b.style.setProperty("--hue", f.hue);
+      b.style.aspectRatio = "4 / 5";
     }
-    function restart() { clearInterval(timer); if (!reduce && !paused) timer = setInterval(() => go(cur + 1), 5000); }
-    dotEls[0].setAttribute("aria-current", "true");
-    $("#prev").onclick = () => go(cur - 1);
-    $("#next").onclick = () => go(cur + 1);
-    root.addEventListener("mouseenter", () => { paused = true; clearInterval(timer); });
-    root.addEventListener("mouseleave", () => { paused = false; restart(); });
-    root.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft") go(cur - 1);
-      if (e.key === "ArrowRight") go(cur + 1);
-    });
-    let sx = null;
-    stage.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
-    stage.addEventListener("touchend", e => {
-      if (sx === null) return;
-      const dx = e.changedTouches[0].clientX - sx;
-      if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
-      sx = null;
-    });
-    restart();
-  })();
+    b.type = "button";
+    b.dataset.i = i;
+    b.setAttribute("aria-label", "Open " + (item.t === "img" ? item.title : F(item.f).name));
+    if (hidden) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
+    return b;
+  }
 
-  /* ================= TIMELINE ================= */
+  let lbOpen = false;
+  const rows = [];
+
+  function makeRow(root, order, dir, speed) {
+    const track = $(".track", root);
+    for (let rep = 0; rep < 2; rep++) order.forEach(i => track.append(makeCard(GALLERY[i], i, rep === 1)));
+    const R = { root, track, dir, speed, x: 0, setW: 1, mult: 1, mom: 0, hover: false, focus: false, drag: false, moved: 0, visible: false };
+
+    R.measure = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 16;
+      R.setW = (track.scrollWidth + gap) / 2;
+      if (dir < 0 && R.x === 0) R.x = R.setW / 2;
+    };
+    R.render = () => {
+      R.x = ((R.x % R.setW) + R.setW) % R.setW;
+      track.style.transform = `translate3d(${-R.x}px,0,0)`;
+    };
+
+    // hover / focus pause
+    root.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") R.hover = true; });
+    root.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") R.hover = false; });
+    root.addEventListener("focusin", () => R.focus = true);
+    root.addEventListener("focusout", () => R.focus = false);
+
+    // drag / swipe
+    let sx = 0, sOff = 0, lx = 0, lt = 0;
+    root.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      R.drag = true; R.moved = 0; R.mom = 0;
+      sx = lx = e.clientX; sOff = R.x; lt = performance.now();
+      root.classList.add("drag");
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", up);
+      addEventListener("pointercancel", up);
+    });
+    function move(e) {
+      const now = performance.now(), dt = Math.max(1, now - lt) / 1000;
+      R.x = sOff - (e.clientX - sx);
+      R.moved = Math.max(R.moved, Math.abs(e.clientX - sx));
+      R.mom = R.mom * 0.6 + (-(e.clientX - lx) / dt) * 0.4;
+      lx = e.clientX; lt = now;
+      R.render();
+    }
+    function up() {
+      R.drag = false;
+      root.classList.remove("drag");
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", up);
+      if (performance.now() - lt > 90) R.mom = 0;
+      R.mom = Math.max(-1800, Math.min(1800, R.mom));
+    }
+    // a drag must not count as a click
+    root.addEventListener("click", e => {
+      if (R.moved > 6) { e.stopPropagation(); e.preventDefault(); R.moved = 0; return; }
+      const c = e.target.closest(".gcard");
+      if (c) openLB(+c.dataset.i);
+    }, true);
+
+    new IntersectionObserver(es => es.forEach(e => R.visible = e.isIntersecting), { rootMargin: "100px" }).observe(root);
+    rows.push(R);
+    return R;
+  }
+
+  const n = GALLERY.length;
+  const forward = [...Array(n).keys()];
+  const backward = forward.map(i => (n - 1 - i + 3) % n);
+  makeRow($("#row1"), forward, 1, 46);
+  makeRow($("#row2"), backward, -1, 34);
+  rows.forEach(r => r.measure());
+  addEventListener("resize", () => rows.forEach(r => r.measure()));
+  addEventListener("load", () => rows.forEach(r => r.measure()));
+  rows.forEach(r => r.render());
+
+  let last = performance.now();
+  (function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    for (const R of rows) {
+      if (!R.visible) continue;
+      const paused = reduce || lbOpen || R.hover || R.focus || R.drag;
+      if (!R.drag) {
+        R.mult += ((paused ? 0 : 1) - R.mult) * Math.min(1, dt * 5);
+        R.x += R.dir * R.speed * R.mult * dt + R.mom * dt;
+        R.mom *= Math.pow(0.02, dt);
+        R.render();
+      }
+    }
+    requestAnimationFrame(loop);
+  })(last);
+
+  /* ---------- lightbox ---------- */
+  const lb = $("#lb"), stage = $("#lbStage");
+  let lbIdx = 0, lastFocus = null;
+
+  function lbRender() {
+    const item = GALLERY[lbIdx];
+    let node, title, text;
+    if (item.t === "img") {
+      node = el("img", { src: IMG[item.key] || "", alt: item.alt });
+      title = item.title; text = item.text;
+    } else {
+      const f = F(item.f);
+      node = el("div", { className: "gcard gtile", style: `--hue:${f.hue}` },
+        el("span", { className: "em", textContent: f.emoji, ariaHidden: "true" }),
+        el("small", { textContent: f.sport.toUpperCase() }),
+        el("b", { textContent: f.name }));
+      title = f.name; text = f.blurb;
+    }
+    stage.replaceChildren(node);
+    $("#lbTitle").textContent = title;
+    $("#lbText").textContent = text;
+    $("#lbCount").textContent = `${lbIdx + 1} / ${GALLERY.length}`;
+  }
+  function openLB(i) {
+    lbIdx = i; lastFocus = document.activeElement; lbOpen = true;
+    lb.hidden = false; document.body.classList.add("lb-open");
+    lbRender(); $("#lbClose").focus();
+  }
+  function closeLB() {
+    lbOpen = false; lb.hidden = true; document.body.classList.remove("lb-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  const step = d => { lbIdx = (lbIdx + d + GALLERY.length) % GALLERY.length; lbRender(); };
+  $("#lbClose").onclick = closeLB;
+  $("#lbPrev").onclick = () => step(-1);
+  $("#lbNext").onclick = () => step(1);
+  lb.addEventListener("click", e => { if (e.target === lb || e.target === stage) closeLB(); });
+  document.addEventListener("keydown", e => {
+    if (!lbOpen) return;
+    if (e.key === "Escape") closeLB();
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "Tab") { // keep focus inside the viewer
+      const f = $$("button", lb), i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+  let tx = null;
+  stage.addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    tx = null;
+  });
+
+  /* ============================================================
+     ABOUT: 3D tilt on the gameplay frame
+     ============================================================ */
+  if (!reduce && matchMedia("(pointer: fine)").matches) {
+    $$("[data-tilt]").forEach(t => {
+      t.addEventListener("pointermove", e => {
+        const r = t.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        t.style.transform = `perspective(800px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg)`;
+      });
+      t.addEventListener("pointerleave", () => t.style.transform = "");
+    });
+  }
+
+  /* ============================================================
+     TIMELINE
+     ============================================================ */
   (() => {
     const root = $("#tl");
     let act = 0;
@@ -253,7 +397,9 @@ document.addEventListener("DOMContentLoaded", function () {
     set(0);
   })();
 
-  /* ================= FRANCHISES ================= */
+  /* ============================================================
+     FRANCHISES
+     ============================================================ */
   (() => {
     const chips = $("#chips"), cards = $("#cards");
     const sports = ["All", ...new Set(FRANCHISES.map(f => f.sport))];
@@ -263,10 +409,12 @@ document.addEventListener("DOMContentLoaded", function () {
       cards.replaceChildren(...FRANCHISES.filter(f => filter === "All" || f.sport === filter).map((f, i) => {
         const isOpen = open === f.name;
         const b = el("button", { className: "fcard" },
-          el("div", { className: "sp", textContent: f.sport.toUpperCase() }),
+          el("div", { className: "top" }, el("span", { className: "sp", textContent: f.sport.toUpperCase() }), el("span", { className: "em", textContent: f.emoji, ariaHidden: "true" })),
           el("div", { className: "nm" }, f.name, el("span", { className: "pl", textContent: "+", ariaHidden: "true" })),
           el("div", { className: "more" }, el("p", { textContent: f.blurb })));
+        b.style.setProperty("--hue", f.hue);
         b.setAttribute("aria-expanded", isOpen);
+        b.setAttribute("data-spot", "");
         b.onclick = () => { open = isOpen ? null : f.name; render(); };
         const li = el("li", {}, b);
         if (!reduce) { li.className = "rise"; li.style.animationDelay = i * 60 + "ms"; }
@@ -282,7 +430,18 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   })();
 
-  /* ================= QUIZ ================= */
+  // cursor spotlight on cards (delegated so it also covers re-rendered cards)
+  document.addEventListener("pointermove", e => {
+    const c = e.target.closest && e.target.closest("[data-spot]");
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", e.clientX - r.left + "px");
+    c.style.setProperty("--my", e.clientY - r.top + "px");
+  });
+
+  /* ============================================================
+     QUIZ
+     ============================================================ */
   (() => {
     const box = $("#quizBox");
     let i = 0, score = 0, picked = null;
@@ -292,25 +451,25 @@ document.addEventListener("DOMContentLoaded", function () {
         box.replaceChildren(el("div", { className: "score" },
           el("div", { className: "big", textContent: `${score}/${QUESTIONS.length}` }),
           el("p", { className: "muted", style: "margin-top:.5rem", textContent: pct === 100 ? "Perfect score — you're in the game." : pct >= 50 ? "Solid. Skim the timeline to lock it in." : "Good start. Read the guide and try again." }),
-          el("button", { className: "btn btn-primary", style: "margin-top:1.5rem;border:0", textContent: "TRY AGAIN", onclick: () => { i = 0; score = 0; picked = null; render(); } })));
+          el("button", { className: "btn btn-primary", style: "margin-top:1.5rem", textContent: "TRY AGAIN", onclick: () => { i = 0; score = 0; picked = null; render(); } })));
         return;
       }
       const q = QUESTIONS[i];
       const opts = el("div", { className: "opts", role: "group", ariaLabel: "Answer options" });
-      q.options.forEach((o, n) => {
+      q.options.forEach((o, k) => {
         const b = el("button", { className: "opt", textContent: o, disabled: picked !== null });
         if (picked !== null) {
-          if (n === q.answer) { b.classList.add("right"); b.append(el("span", { className: "sr-only", textContent: " (correct)" })); }
-          else if (n === picked) { b.classList.add("wrong"); b.append(el("span", { className: "sr-only", textContent: " (incorrect)" })); }
+          if (k === q.answer) { b.classList.add("right"); b.append(el("span", { className: "sr-only", textContent: " (correct)" })); }
+          else if (k === picked) { b.classList.add("wrong"); b.append(el("span", { className: "sr-only", textContent: " (incorrect)" })); }
           else b.classList.add("dim");
         }
-        b.onclick = () => { picked = n; if (n === q.answer) score++; render(); };
+        b.onclick = () => { picked = k; if (k === q.answer) score++; render(); };
         opts.append(b);
       });
       const fb = el("div", { className: "fb" });
       fb.setAttribute("aria-live", "polite");
       if (picked !== null) fb.append(el("p", { textContent: q.explain }),
-        el("button", { className: "btn btn-primary", style: "border:0;padding:.5rem 1.25rem;font-size:1rem", textContent: i + 1 >= QUESTIONS.length ? "SEE RESULT" : "NEXT →", onclick: () => { i++; picked = null; render(); } }));
+        el("button", { className: "btn btn-primary", style: "padding:.5rem 1.3rem;font-size:1.05rem", textContent: i + 1 >= QUESTIONS.length ? "SEE RESULT" : "NEXT →", onclick: () => { i++; picked = null; render(); } }));
       const done = i + (picked !== null ? 1 : 0);
       box.replaceChildren(
         el("div", { className: "meta" }, el("span", { textContent: `Question ${i + 1} of ${QUESTIONS.length}` }), el("span", { textContent: `Score: ${score}` })),
@@ -320,26 +479,31 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   })();
 
-  /* ================= TOUR CARDS (tilt) ================= */
-  (() => {
-    const tour = $("#tour");
-    TOUR.forEach((t, i) => {
-      const a = el("a", { href: t.href }, el("div", { className: "no", textContent: "0" + (i + 1) }), el("h3", { textContent: t.title + " →" }), el("p", { textContent: t.text }));
-      const wrap = el("div", { className: "tilt reveal" }, a);
-      wrap.style.transitionDelay = i * 90 + "ms";
-      tour.append(wrap);
-      revIO.observe(wrap);
-      if (reduce || matchMedia("(pointer: coarse)").matches) return;
-      wrap.addEventListener("pointermove", e => {
-        const r = a.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        a.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-      });
-      wrap.addEventListener("pointerleave", () => a.style.transform = "");
-    });
-  })();
-
-  /* ================= SOURCES ================= */
+  /* ============================================================
+     SOURCES
+     ============================================================ */
   $("#srcList").append(...SOURCES.map(s => el("li", { id: `src-${s.n}` }, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", textContent: s.title }))));
+
+  /* ============================================================
+     BOTTOM DOCK: active section + magnify-on-hover
+     ============================================================ */
+  (() => {
+    const dock = $("#dock"), items = $$("a", dock);
+    const map = Object.fromEntries(items.map(a => [a.dataset.s, a]));
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      items.forEach(a => { const on = a === map[e.target.id]; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(map).forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
+    if (reduce || !matchMedia("(pointer: fine)").matches) return;
+    const SIGMA = 62, MAX = 0.48;
+    dock.addEventListener("pointermove", e => {
+      items.forEach(a => {
+        const r = a.getBoundingClientRect(), d = e.clientX - (r.left + r.width / 2);
+        a.style.setProperty("--s", (1 + MAX * Math.exp(-(d * d) / (2 * SIGMA * SIGMA))).toFixed(3));
+      });
+    });
+    dock.addEventListener("pointerleave", () => items.forEach(a => a.style.setProperty("--s", 1)));
+  })();
 })();
-});
